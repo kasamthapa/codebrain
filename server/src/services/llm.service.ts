@@ -6,6 +6,15 @@ const GEMINI_API_KEY = env.GEMINI_API_KEY;
 
 const ai = new GoogleGenAI({ apiKey: GEMINI_API_KEY });
 
+//prefix every line with its real line number so the model copies it instead of counting
+const numberLines = (chunk: retrievalReturnType): string => {
+  const lines = chunk.content.split(/\r?\n/);
+  //guard: if the text doesn't span the stored range, numbering would be wrong
+  if (lines.length !== chunk.endLine - chunk.startLine + 1)
+    return lines.join("\n").trim();
+  return lines.map((line, i) => `${chunk.startLine + i}: ${line}`).join("\n");
+};
+
 export const llmService = async (
   question: string,
   chunks: retrievalReturnType[],
@@ -35,17 +44,23 @@ When answering:
 - Mention the file names involved.
 - Mention line numbers whenever possible.
 - Do not invent code or behavior.
-- If multiple files work together, explain how they connect.\n
+- If multiple files work together, explain how they connect.
+
+Line numbers:
+- Each line of code in the context starts with its real line number in the file, followed by ": ".
+- Cite a line number only by copying it from the start of that line. Never count or estimate line numbers.
+- If a code block has no line numbers at the start of its lines, cite only the line range given in its "File:" header.
+- The line number prefixes are not part of the code. Leave them out when you quote code.\n
 
 ###Context:\n
 ${chunks
   .map(
     (chunk) =>
       `File:${chunk.filePath}\t(lines\t${chunk.startLine}-${chunk.endLine})
-    \`\`\`
-    ${chunk.content.trim()}
-    \`\`\`
-    `,
+\`\`\`
+${numberLines(chunk)}
+\`\`\`
+`,
   )
   .join("\n")}
 ###Question:

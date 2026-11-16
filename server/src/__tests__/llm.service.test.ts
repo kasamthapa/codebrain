@@ -44,6 +44,62 @@ describe("llm service", () => {
     expect(mockRes.write).toHaveBeenCalledWith(`data: " World"\n\n`);
     expect(mockRes.end).toHaveBeenCalledTimes(1);
   });
+  test("prefixes each line of a chunk with its real line number in the prompt", async () => {
+    const mockRes = { write: vi.fn(), end: vi.fn() };
+    await llmService(
+      "How does auth work?",
+      [
+        {
+          content: "function hello() {\n  return 1;\n}",
+          filePath: "src/index.ts",
+          startLine: 34,
+          endLine: 36,
+          type: "function",
+        },
+      ],
+      mockRes as any,
+    );
+    const prompt = mockGenerateContentStream.mock.lastCall![0].contents;
+    expect(prompt).toContain("34: function hello() {\n35:   return 1;\n36: }");
+  });
+  test("leaves a chunk unnumbered when its line count does not match its range", async () => {
+    const mockRes = { write: vi.fn(), end: vi.fn() };
+    await llmService(
+      "How does auth work?",
+      [
+        {
+          content: "function hello() {}",
+          filePath: "src/index.ts",
+          startLine: 1,
+          endLine: 3,
+          type: "function",
+        },
+      ],
+      mockRes as any,
+    );
+    const prompt = mockGenerateContentStream.mock.lastCall![0].contents;
+    expect(prompt).toContain("```\nfunction hello() {}\n```");
+    expect(prompt).not.toContain("1: function hello() {}");
+  });
+  test("numbers a chunk with CRLF line endings and drops the carriage returns", async () => {
+    const mockRes = { write: vi.fn(), end: vi.fn() };
+    await llmService(
+      "How does auth work?",
+      [
+        {
+          content: "const a = {\r\n  b: 1,\r\n};",
+          filePath: "src/index.ts",
+          startLine: 5,
+          endLine: 7,
+          type: "other",
+        },
+      ],
+      mockRes as any,
+    );
+    const prompt = mockGenerateContentStream.mock.lastCall![0].contents;
+    expect(prompt).toContain("5: const a = {\n6:   b: 1,\n7: };");
+    expect(prompt).not.toContain("\r");
+  });
   test("writes error message on response object if api throws", async () => {
     mockGenerateContentStream.mockImplementationOnce(async function* () {
       throw new Error("API failed");
