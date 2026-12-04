@@ -42,9 +42,11 @@ function ChatPage() {
 
       let firstChunk = true;
       setIsStreaming(true);
-
+      const history = messages
+        .slice(-10)
+        .map(({ role, text }) => ({ role, text }));
       try {
-        await askQuestion(repoUrl, query, (chunk: string) => {
+        await askQuestion(repoUrl, query, history, (chunk: string) => {
           if (firstChunk) {
             firstChunk = false;
             setMessages((prev) => [

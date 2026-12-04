@@ -3,6 +3,7 @@ const baseUrl = import.meta.env.VITE_API_BASE_URL;
 export const askQuestion = async (
   repoUrl: string,
   question: string,
+  history: Array<{ role: string; text: string }>,
   onChunk: (chunk: string) => void,
 ) => {
   const response = await fetch(`${baseUrl}/ask`, {
@@ -13,6 +14,7 @@ export const askQuestion = async (
     body: JSON.stringify({
       repoUrl,
       question,
+      history,
     }),
   });
   const reader = response.body?.getReader();
