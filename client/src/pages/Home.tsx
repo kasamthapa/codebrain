@@ -1,152 +1,285 @@
-import { useState } from "react";
-import { indexRepo } from "../api/indexRepo.api";
-import { useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
+import Chapter, { Reveal } from "../components/Chapter";
+import CitationChip from "../components/CitationChip";
+import CodeBlock from "../components/CodeBlock";
+import Doodle from "../components/Doodle";
+import RepoBar from "../components/RepoBar";
+import StickyNote from "../components/StickyNote";
+
+const GITHUB_REPO_URL = "https://github.com/kasamthapa/codebrain";
+
+// a wobbly vertical line that tiles down the margin (stroke is the "rule" colour)
+const THREAD = `url("data:image/svg+xml,${encodeURIComponent(
+  `<svg xmlns="http://www.w3.org/2000/svg" width="12" height="120" viewBox="0 0 12 120" fill="none" stroke="#E4DCCB" stroke-width="2" stroke-linecap="round"><path d="M6 0 C0 15 0 45 6 60 C12 75 12 105 6 120"/></svg>`,
+)}")`;
+
+const DEMO_CODE = `13: const response = await ai.models.embedContent({
+14:   model: "gemini-embedding-001",
+15:   contents: [question],`;
+
+const PIPELINE = [
+  "It reads the repo and cuts the code into chunks, keeping every line number.",
+  "Your question finds the five closest chunks.",
+  "The answer is written from those chunks only, quoting their real line numbers.",
+];
+
+const STATS = [
+  {
+    label: "Retrieval recall",
+    value: "0/20 → 18/20",
+    context: "on a golden set",
+  },
+  {
+    label: "Fully correct citations",
+    value: "3/7 → 6/7",
+    context: "on the same 7 hand-marked questions",
+  },
+  { label: "Follow-up memory", value: "1/3 → 3/3", context: "test cases" },
+];
 
 export default function Home() {
-  const [repoUrl, setRepoUrl] = useState("");
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [error, setError] = useState("");
-  const navigate = useNavigate();
-
-  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    setError("");
-    setIsSubmitting(true);
-    try {
-      const response = await indexRepo(repoUrl);
-      navigate("/chat", {
-        state: {
-          repoUrl,
-          indexMessage: response.message,
-        },
-      });
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    } catch (err: any) {
-      setError(err.response?.data?.message || "Something went wrong");
-    } finally {
-      setIsSubmitting(false);
-    }
-  }
-
   return (
-    <section className="flex min-h-screen items-center justify-center bg-[#0d0f0c] px-4 py-16 text-[#c9d1c4]">
-      <style>{`
-        @keyframes blink {
-          0%, 49% { opacity: 1; }
-          50%, 100% { opacity: 0; }
-        }
-        @keyframes typeIn {
-          from { opacity: 0; transform: translateY(4px); }
-          to { opacity: 1; transform: translateY(0); }
-        }
-        .term-line { animation: typeIn 0.35s ease-out both; }
-        .term-cursor { animation: blink 1s step-end infinite; }
-        @media (prefers-reduced-motion: reduce) {
-          .term-line, .term-cursor { animation: none !important; }
-        }
-      `}</style>
-
-      <div className="w-full max-w-3xl font-mono">
-        <div className="flex items-center gap-1.5 rounded-t-lg border border-b-0 border-[#2a2f26] bg-[#14170f] px-4 py-3">
-          <span className="h-2.5 w-2.5 rounded-full bg-[#4a4f42]" />
-          <span className="h-2.5 w-2.5 rounded-full bg-[#4a4f42]" />
-          <span className="h-2.5 w-2.5 rounded-full bg-[#4a4f42]" />
-          <span className="ml-3 text-xs text-[#5c6354]">
-            codebrain — /usr/bin/env
+    <div className="overflow-x-clip">
+      {/* H2. Nav */}
+      <header className="mx-auto flex max-w-6xl items-center justify-between px-4 py-4 md:px-6">
+        <Link
+          to="/"
+          className="focus-ring flex items-center gap-1 font-hand text-3xl font-bold leading-none"
+        >
+          <span>
+            <span className="text-leaf">Code</span>Brain
           </span>
-        </div>
+          <Doodle kind="star" className="h-5 w-5 text-leaf" />
+        </Link>
+        <a
+          href={GITHUB_REPO_URL}
+          target="_blank"
+          rel="noreferrer"
+          aria-label="CodeBrain on GitHub"
+          className="focus-ring inline-flex h-10 w-10 items-center justify-center"
+        >
+          <Doodle kind="github" className="h-6 w-6" />
+        </a>
+      </header>
 
-        <div className="rounded-b-lg border border-[#2a2f26] bg-[#0f120d] px-8 py-10 shadow-[0_0_60px_-15px_rgba(120,200,80,0.15)] md:px-10 md:py-12">
-          <p
-            style={{ animationDelay: "0ms" }}
-            className="term-line text-sm text-[#5c6354]"
-          >
-            $ codebrain --init
+      <main>
+        {/* H3. Hero */}
+        <div className="fade-up mx-auto flex max-w-3xl flex-col items-center px-4 pb-10 pt-10 text-center md:min-h-[70vh] md:justify-center md:px-6 md:py-10">
+          <p className="font-mono text-sm text-pencil">
+            CodeBrain · for code you didn't write
           </p>
-          <p
-            style={{ animationDelay: "150ms" }}
-            className="term-line mt-1 text-sm text-[#5c6354]"
-          >
-            loaded. paste a repository to begin.
-          </p>
-
-          <h1
-            style={{ animationDelay: "300ms" }}
-            className="term-line mt-8 text-3xl font-semibold tracking-tight text-[#e8ecdf] md:text-4xl"
-          >
-            <span className="text-[#7cc86a]">Code</span>Brain
-          </h1>
-          <p
-            style={{ animationDelay: "420ms" }}
-            className="term-line mt-3 max-w-lg text-base leading-7 text-[#c9d1c4]"
-          >
-            Drop in any GitHub repo and understand it by asking, not skimming.
-            No more opening forty files just to find out how one feature works.
-          </p>
-          <p
-            style={{ animationDelay: "480ms" }}
-            className="term-line mt-2 text-sm leading-6 text-[#8a9180]"
-          >
-            Answers point back to the exact lines that support them.
-          </p>
-
-          <form
-            style={{ animationDelay: "550ms" }}
-            className="term-line mt-8"
-            onSubmit={handleSubmit}
-          >
-            <div className="flex items-center gap-2 rounded border border-[#2a2f26] bg-[#0a0c08] px-3 py-2.5 transition focus-within:border-[#4a7a3a]">
-              <span className="shrink-0 text-sm text-[#7cc86a]">repo&gt;</span>
-              <input
-                type="text"
-                value={repoUrl}
-                onChange={(e) => setRepoUrl(e.target.value)}
-                placeholder="github.com/user/repository"
-                disabled={isSubmitting}
-                spellCheck={false}
-                autoComplete="off"
-                className="flex-1 bg-transparent text-sm text-[#e8ecdf] placeholder:text-[#4a4f42] focus:outline-none disabled:opacity-50"
+          <h1 className="mt-5 w-full font-hand text-[3.5rem] font-bold leading-[0.95] md:text-[6rem] lg:w-[52rem] lg:max-w-none">
+            Every repo has a story.
+            <br />
+            <span className="relative inline-block">
+              <span className="relative z-10">Ask it.</span>
+              <Doodle
+                kind="underline"
+                className="absolute -bottom-1 left-0 z-0 h-3 w-full text-butter md:h-4"
               />
-              {!isSubmitting && (
-                <span className="term-cursor h-4 w-2 shrink-0 bg-[#7cc86a]" />
-              )}
-            </div>
-
-            <button
-              type="submit"
-              disabled={isSubmitting || !repoUrl.trim()}
-              className="mt-3 flex w-full items-center justify-center gap-2 rounded border border-[#3d5c30] bg-[#1a2614] py-2.5 text-sm font-medium text-[#a9e097] transition hover:bg-[#233420] disabled:cursor-not-allowed disabled:border-[#2a2f26] disabled:bg-transparent disabled:text-[#4a4f42]"
+            </span>
+          </h1>
+          <p className="mt-6 max-w-xl text-lg text-ink/80 md:text-xl">
+            Paste a GitHub link, ask in plain words, and get answers that point
+            to the exact lines in the code.
+          </p>
+          <div className="relative mt-10 w-full max-w-2xl">
+            <div
+              aria-hidden="true"
+              className="absolute right-full top-8 mr-3 hidden items-center gap-1 lg:flex"
             >
-              {isSubmitting ? (
-                <>
-                  <span className="h-3 w-3 animate-spin rounded-full border-2 border-[#4a4f42] border-t-[#7cc86a]" />
-                  running index --repo
-                </>
-              ) : (
-                "run index --repo"
-              )}
-            </button>
-          </form>
-
-          {error && (
-            <div className="mt-4 border-t border-[#2a2f26] pt-4 text-sm">
-              <p className="text-[#e0776a]">
-                <span className="text-[#5c6354]">[error] </span>
-                {error}
-              </p>
+              <span className="whitespace-nowrap font-hand text-2xl text-leaf">
+                start here
+              </span>
+              <Doodle kind="arrow" className="h-6 w-12 text-leaf" />
             </div>
-          )}
-
-          <div
-            style={{ animationDelay: "650ms" }}
-            className="term-line mt-8 space-y-1 border-t border-[#2a2f26] pt-4 text-xs text-[#5c6354]"
-          >
-            <p># 1. index clones and parses the repository</p>
-            <p># 2. ask questions in plain language</p>
-            <p># 3. every answer cites the file it came from</p>
+            <RepoBar tryUrl={GITHUB_REPO_URL} />
           </div>
         </div>
-      </div>
-    </section>
+
+        {/* H5-H7. Chapters 01-05, one column with a thread down the margin */}
+        <div className="relative mx-auto max-w-3xl px-4 md:px-6">
+          <div
+            aria-hidden="true"
+            className="absolute -left-4 top-0 hidden h-full w-3 bg-repeat-y lg:block"
+            style={{ backgroundImage: THREAD }}
+          />
+
+          <Chapter
+            number="01"
+            kicker="The problem"
+            heading={
+              <>
+                You open a new repo.
+                <Doodle
+                  kind="tabs"
+                  className="ml-3 inline-block h-16 w-16 align-middle text-pencil"
+                />
+              </>
+            }
+          >
+            <p className="max-w-xl">
+              There's a README, a src folder, and forty files that all look
+              important. You only want to know how one feature works.
+            </p>
+          </Chapter>
+
+          <Chapter
+            number="02"
+            kicker="The question"
+            heading="So you ask it instead."
+          >
+            <p className="max-w-xl">
+              Type a question the way you'd ask a teammate. CodeBrain finds the
+              code that answers it and explains it in plain words.
+            </p>
+            <figure className="mt-10">
+              <div
+                aria-hidden="true"
+                inert
+                className="rounded-2xl border-[1.5px] border-ink bg-card p-4 md:p-5"
+              >
+                <div className="flex flex-col items-end">
+                  <span className="font-hand text-xl font-bold">you</span>
+                  <StickyNote color="butter" className="max-w-[90%] text-base">
+                    How does the ask endpoint pick which code to use?
+                  </StickyNote>
+                </div>
+                <div className="mt-4">
+                  <span className="font-hand text-xl font-bold text-leaf">
+                    codebrain
+                  </span>
+                  <div className="sketch-sm min-w-0 bg-paper px-3 py-3 text-base leading-7">
+                    <p>
+                      It embeds your question first, then looks up the closest
+                      chunks of code.
+                    </p>
+                    <p className="mt-2">
+                      <CitationChip
+                        path="server/src/services/retrieval.service.ts"
+                        lines="13-15"
+                      />
+                    </p>
+                    <CodeBlock code={DEMO_CODE} />
+                  </div>
+                </div>
+              </div>
+              <figcaption className="mt-3 text-sm text-pencil">
+                Example answer
+              </figcaption>
+            </figure>
+          </Chapter>
+
+          <Chapter
+            number="03"
+            kicker="The proof"
+            heading="And it shows its work."
+          >
+            <p className="max-w-xl">
+              Every answer points to the exact file and lines it used. One click
+              opens them on GitHub, so you never have to take its word for it.
+            </p>
+            <div className="mt-10 pb-2">
+              <div className="my-2 max-w-[80%] origin-left scale-125">
+                <CitationChip
+                  path="server/src/services/retrieval.service.ts"
+                  lines="13-15"
+                  repoUrl={GITHUB_REPO_URL}
+                />
+              </div>
+              <div
+                aria-hidden="true"
+                className="mt-5 flex items-end gap-2 pl-2 font-hand text-2xl leading-none text-leaf"
+              >
+                <span>opens on GitHub</span>
+                <Doodle kind="arrow" className="h-6 w-14 -rotate-[25deg]" />
+              </div>
+            </div>
+          </Chapter>
+
+          <Chapter
+            number="04"
+            kicker="Behind the scenes"
+            heading="What happens when you ask"
+          >
+            <ol className="max-w-xl space-y-5">
+              {PIPELINE.map((line, i) => (
+                <li key={line} className="flex items-start gap-4">
+                  <span
+                    aria-hidden="true"
+                    className="w-8 shrink-0 font-hand text-5xl font-bold leading-[0.9] text-leaf"
+                  >
+                    {i + 1}
+                  </span>
+                  <span>{line}</span>
+                </li>
+              ))}
+            </ol>
+            <p className="mt-8 max-w-xl text-pencil">
+              Follow-up questions remember your last few turns.
+            </p>
+          </Chapter>
+
+          <Chapter
+            number="05"
+            kicker="The receipts"
+            heading="Tested, honestly."
+          >
+            <dl className="divide-y divide-rule md:grid md:grid-cols-[1.3fr_1fr_1fr] md:divide-x md:divide-y-0">
+              {STATS.map((s) => (
+                <div
+                  key={s.label}
+                  className="min-w-0 py-6 first:pt-0 md:px-6 md:py-0 md:first:pl-0 md:last:pr-0"
+                >
+                  <dt className="text-sm text-pencil">{s.label}</dt>
+                  <dd className="mt-1 font-hand text-5xl font-bold leading-none text-ink">
+                    {s.value}
+                  </dd>
+                  <dd className="mt-2 text-sm leading-6 text-pencil">
+                    {s.context}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+            <p className="mt-8 max-w-xl text-sm leading-6 text-pencil">
+              Small hand-run tests, one run each, before and after specific
+              fixes.
+            </p>
+          </Chapter>
+        </div>
+
+        {/* H8. Final chapter */}
+        <Reveal className="mx-auto max-w-3xl px-4 py-20 text-center md:px-6 md:py-28">
+          <h2 className="font-hand text-[4rem] font-bold leading-none">
+            Your turn.
+          </h2>
+          <p className="mt-4 text-lg">
+            Pick a repo you've been meaning to understand.
+          </p>
+          <div className="mx-auto mt-8 max-w-2xl">
+            <RepoBar tryUrl={GITHUB_REPO_URL} />
+          </div>
+        </Reveal>
+      </main>
+
+      {/* H9. Footer */}
+      <footer className="mx-auto max-w-3xl px-4 pb-10 pt-4 text-center md:px-6">
+        <Doodle kind="squiggle" className="h-3 w-full text-rule" />
+        <p className="mt-6 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-sm text-pencil">
+          <span>Built by Kasam Thapa Magar in Kathmandu</span>
+          <a
+            href={GITHUB_REPO_URL}
+            target="_blank"
+            rel="noreferrer"
+            className="focus-ring text-leaf underline"
+          >
+            GitHub
+          </a>
+        </p>
+        <p className="mt-2 text-xs text-pencil">
+          React · TypeScript · Express · Supabase pgvector · Gemini 2.5 Flash
+        </p>
+      </footer>
+    </div>
   );
 }
