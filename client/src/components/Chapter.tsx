@@ -5,29 +5,6 @@ import { useReducedMotion } from "../hooks/useReducedMotion";
 import Sequence from "./Sequence";
 import { delay } from "../lib/motion";
 
-// Fades a section up once it scrolls into view. Final state at once under reduced motion.
-export function Reveal({
-  id,
-  className = "",
-  children,
-}: {
-  id?: string;
-  className?: string;
-  children: ReactNode;
-}) {
-  const ref = useRef<HTMLElement>(null);
-  const inView = useInView(ref, { once: true, threshold: 0.1 });
-  return (
-    <section
-      ref={ref}
-      id={id}
-      className={`anim a-rise ${inView ? "play" : ""} ${className}`}
-    >
-      {children}
-    </section>
-  );
-}
-
 // true once this chapter has been the active scene (shots start their own timelines from it)
 const SeenContext = createContext(false);
 // eslint-disable-next-line react-refresh/only-export-components

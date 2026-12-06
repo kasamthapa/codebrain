@@ -1,20 +1,15 @@
 import { Link } from "react-router-dom";
-import Chapter, { Reveal } from "../components/Chapter";
+import Chapter, { useChapterSeen } from "../components/Chapter";
 import CitationChip from "../components/CitationChip";
-import CodeBlock from "../components/CodeBlock";
+import DemoCard from "../components/DemoCard";
 import Doodle from "../components/Doodle";
 import RepoBar from "../components/RepoBar";
 import DrawPath from "../components/DrawPath";
 import Sequence from "../components/Sequence";
 import StoryThread from "../components/StoryThread";
-import StickyNote from "../components/StickyNote";
 import { delay } from "../lib/motion";
 
 const GITHUB_REPO_URL = "https://github.com/kasamthapa/codebrain";
-
-const DEMO_CODE = `13: const response = await ai.models.embedContent({
-14:   model: "gemini-embedding-001",
-15:   contents: [question],`;
 
 const PIPELINE = [
   "It reads the repo and cuts the code into chunks, keeping every line number.",
@@ -35,6 +30,209 @@ const STATS = [
   },
   { label: "Follow-up memory", value: "1/3 → 3/3", context: "test cases" },
 ];
+
+// ---- shots: small pieces that start once their chapter has become the active scene ----
+
+// chapter 01: the tabs doodle jitters once
+function TabsDoodle() {
+  const seen = useChapterSeen();
+  return (
+    <span
+      className={`ml-3 inline-block align-middle ${seen ? "play a-jitter" : ""}`}
+      style={delay(400)}
+    >
+      <Doodle kind="tabs" className="h-16 w-16 text-pencil" />
+    </span>
+  );
+}
+
+// chapter 01: a pencil strike-through draws across "forty files"
+function Strike() {
+  const seen = useChapterSeen();
+  return (
+    <svg
+      aria-hidden="true"
+      focusable="false"
+      viewBox="0 0 100 8"
+      preserveAspectRatio="none"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={2}
+      strokeLinecap="round"
+      className="pointer-events-none absolute left-0 top-[55%] h-2 w-full text-pencil"
+    >
+      <DrawPath
+        d="M1 5 C20 2 40 7 60 4 S90 3 99 5"
+        when={seen}
+        delay={1100}
+        duration={400}
+      />
+    </svg>
+  );
+}
+
+// chapter 03: the highlighter sweeps across the chip, then the arrow draws
+function ProofChip() {
+  const seen = useChapterSeen();
+  return (
+    <div className="mt-10 pb-2">
+      <div
+        className={`lift-chip sweep-in my-2 max-w-[80%] origin-left scale-125 ${seen ? "play" : ""}`}
+        style={delay(350)}
+      >
+        <CitationChip
+          path="server/src/services/retrieval.service.ts"
+          lines="13-15"
+          repoUrl={GITHUB_REPO_URL}
+        />
+      </div>
+      <div
+        aria-hidden="true"
+        className="mt-5 flex items-end gap-2 pl-2 font-hand text-2xl leading-none text-leaf"
+      >
+        <span className="anim a-rise" style={delay(1350)}>
+          opens on GitHub
+        </span>
+        <svg
+          focusable="false"
+          viewBox="0 0 80 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth={2.5}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          className="h-6 w-14 -rotate-[25deg]"
+        >
+          <DrawPath
+            d="M3 13 C20 5 38 21 70 12 M60 4 L71 12 L60 19"
+            when={seen}
+            delay={950}
+            duration={400}
+          />
+        </svg>
+      </div>
+    </div>
+  );
+}
+
+// chapter 04: steps rise in turn, numbers pop, hand-drawn connectors draw between them
+function Pipeline() {
+  const seen = useChapterSeen();
+  return (
+    <>
+      <ol className="max-w-xl space-y-5">
+        {PIPELINE.map((line, i) => (
+          <li
+            key={line}
+            className="anim a-rise relative flex items-start gap-4"
+            style={delay(350 + i * 250)}
+          >
+            <span
+              aria-hidden="true"
+              className="anim a-pop w-8 shrink-0 font-hand text-5xl font-bold leading-[0.9] text-leaf"
+              style={delay(450 + i * 250)}
+            >
+              {i + 1}
+            </span>
+            <span>{line}</span>
+            {i < PIPELINE.length - 1 && (
+              <svg
+                aria-hidden="true"
+                focusable="false"
+                viewBox="0 0 8 100"
+                preserveAspectRatio="none"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth={2}
+                strokeLinecap="round"
+                className="absolute left-[14px] top-[46px] h-[calc(100%-28px)] w-2 text-pencil"
+              >
+                <DrawPath
+                  d="M4 0 C0 25 8 55 4 100"
+                  when={seen}
+                  delay={600 + i * 250}
+                  duration={300}
+                />
+              </svg>
+            )}
+          </li>
+        ))}
+      </ol>
+      <p
+        className="anim a-fade mt-8 max-w-xl text-pencil"
+        style={delay(350 + PIPELINE.length * 250 + 300)}
+      >
+        Follow-up questions remember your last few turns.
+      </p>
+    </>
+  );
+}
+
+// chapter 05: label, "before", a hand-drawn arrow, then "after" pops in; no counting up
+function Stats() {
+  const seen = useChapterSeen();
+  return (
+    <dl className="divide-y divide-rule md:grid md:grid-cols-[1.3fr_1fr_1fr] md:divide-x md:divide-y-0">
+      {STATS.map((s, i) => {
+        const [before, after] = s.value.split(" → ");
+        const base = 350 + i * 300;
+        return (
+          <div
+            key={s.label}
+            className="min-w-0 py-6 first:pt-0 md:px-6 md:py-0 md:first:pl-0 md:last:pr-0"
+          >
+            <dt className="anim a-fade text-sm text-pencil" style={delay(base)}>
+              {s.label}
+            </dt>
+            <dd
+              aria-label={s.value}
+              className="mt-1 whitespace-nowrap font-hand text-5xl font-bold leading-none text-ink"
+            >
+              <span
+                aria-hidden="true"
+                className="anim a-fade inline-block"
+                style={delay(base + 250)}
+              >
+                {before}
+              </span>
+              <svg
+                aria-hidden="true"
+                focusable="false"
+                viewBox="0 0 80 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth={3}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className="mx-[0.15em] inline-block h-[0.45em] w-[0.7em] align-middle"
+              >
+                <DrawPath
+                  d="M3 13 C20 5 38 21 70 12 M60 4 L71 12 L60 19"
+                  when={seen}
+                  delay={base + 500}
+                  duration={350}
+                />
+              </svg>
+              <span
+                aria-hidden="true"
+                className="anim a-pop inline-block"
+                style={delay(base + 850)}
+              >
+                {after}
+              </span>
+            </dd>
+            <dd
+              className="anim a-fade mt-2 text-sm leading-6 text-pencil"
+              style={delay(base + 850)}
+            >
+              {s.context}
+            </dd>
+          </div>
+        );
+      })}
+    </dl>
+  );
+}
 
 export default function Home() {
   return (
@@ -155,16 +353,18 @@ export default function Home() {
             heading={
               <>
                 You open a new repo.
-                <Doodle
-                  kind="tabs"
-                  className="ml-3 inline-block h-16 w-16 align-middle text-pencil"
-                />
+                <TabsDoodle />
               </>
             }
           >
             <p className="anim a-rise max-w-xl" style={delay(150)}>
-              There's a README, a src folder, and forty files that all look
-              important. You only want to know how one feature works.
+              There's a README, a src folder, and{" "}
+              <span className="relative whitespace-nowrap">
+                forty files
+                <Strike />
+              </span>{" "}
+              that all look important. You only want to know how one feature
+              works.
             </p>
           </Chapter>
 
@@ -177,41 +377,7 @@ export default function Home() {
               Type a question the way you'd ask a teammate. CodeBrain finds the
               code that answers it and explains it in plain words.
             </p>
-            <figure className="mt-10">
-              <div
-                aria-hidden="true"
-                inert
-                className="rounded-2xl border-[1.5px] border-ink bg-card p-4 md:p-5"
-              >
-                <div className="flex flex-col items-end">
-                  <span className="font-hand text-xl font-bold">you</span>
-                  <StickyNote color="butter" className="max-w-[90%] text-base">
-                    How does the ask endpoint pick which code to use?
-                  </StickyNote>
-                </div>
-                <div className="mt-4">
-                  <span className="font-hand text-xl font-bold text-leaf">
-                    codebrain
-                  </span>
-                  <div className="sketch-sm min-w-0 bg-paper px-3 py-3 text-base leading-7">
-                    <p>
-                      It embeds your question first, then looks up the closest
-                      chunks of code.
-                    </p>
-                    <p className="mt-2">
-                      <CitationChip
-                        path="server/src/services/retrieval.service.ts"
-                        lines="13-15"
-                      />
-                    </p>
-                    <CodeBlock code={DEMO_CODE} />
-                  </div>
-                </div>
-              </div>
-              <figcaption className="mt-3 text-sm text-pencil">
-                Example answer
-              </figcaption>
-            </figure>
+            <DemoCard />
           </Chapter>
 
           <Chapter
@@ -223,22 +389,7 @@ export default function Home() {
               Every answer points to the exact file and lines it used. One click
               opens them on GitHub, so you never have to take its word for it.
             </p>
-            <div className="mt-10 pb-2">
-              <div className="my-2 max-w-[80%] origin-left scale-125">
-                <CitationChip
-                  path="server/src/services/retrieval.service.ts"
-                  lines="13-15"
-                  repoUrl={GITHUB_REPO_URL}
-                />
-              </div>
-              <div
-                aria-hidden="true"
-                className="mt-5 flex items-end gap-2 pl-2 font-hand text-2xl leading-none text-leaf"
-              >
-                <span>opens on GitHub</span>
-                <Doodle kind="arrow" className="h-6 w-14 -rotate-[25deg]" />
-              </div>
-            </div>
+            <ProofChip />
           </Chapter>
 
           <Chapter
@@ -246,22 +397,7 @@ export default function Home() {
             kicker="Behind the scenes"
             heading="What happens when you ask"
           >
-            <ol className="max-w-xl space-y-5">
-              {PIPELINE.map((line, i) => (
-                <li key={line} className="flex items-start gap-4">
-                  <span
-                    aria-hidden="true"
-                    className="w-8 shrink-0 font-hand text-5xl font-bold leading-[0.9] text-leaf"
-                  >
-                    {i + 1}
-                  </span>
-                  <span>{line}</span>
-                </li>
-              ))}
-            </ol>
-            <p className="mt-8 max-w-xl text-pencil">
-              Follow-up questions remember your last few turns.
-            </p>
+            <Pipeline />
           </Chapter>
 
           <Chapter
@@ -269,22 +405,7 @@ export default function Home() {
             kicker="The receipts"
             heading="Tested, honestly."
           >
-            <dl className="divide-y divide-rule md:grid md:grid-cols-[1.3fr_1fr_1fr] md:divide-x md:divide-y-0">
-              {STATS.map((s) => (
-                <div
-                  key={s.label}
-                  className="min-w-0 py-6 first:pt-0 md:px-6 md:py-0 md:first:pl-0 md:last:pr-0"
-                >
-                  <dt className="text-sm text-pencil">{s.label}</dt>
-                  <dd className="mt-1 font-hand text-5xl font-bold leading-none text-ink">
-                    {s.value}
-                  </dd>
-                  <dd className="mt-2 text-sm leading-6 text-pencil">
-                    {s.context}
-                  </dd>
-                </div>
-              ))}
-            </dl>
+            <Stats />
             <p className="mt-8 max-w-xl text-sm leading-6 text-pencil">
               Small hand-run tests, one run each, before and after specific
               fixes.
@@ -293,17 +414,27 @@ export default function Home() {
         </StoryThread>
 
         {/* H8. Final chapter */}
-        <Reveal className="mx-auto max-w-3xl px-4 py-20 text-center md:px-6 md:py-28">
-          <h2 className="font-hand text-[4rem] font-bold leading-none">
+        <Sequence
+          as="section"
+          threshold={0.3}
+          className="mx-auto max-w-3xl px-4 py-20 text-center md:px-6 md:py-28"
+        >
+          <h2
+            className="anim a-pop font-hand text-[4rem] font-bold leading-none"
+            style={delay(0)}
+          >
             Your turn.
           </h2>
-          <p className="mt-4 text-lg">
+          <p className="anim a-rise mt-4 text-lg" style={delay(150)}>
             Pick a repo you've been meaning to understand.
           </p>
-          <div className="mx-auto mt-8 max-w-2xl">
-            <RepoBar tryUrl={GITHUB_REPO_URL} />
+          <div
+            className="anim a-rise mx-auto mt-8 max-w-2xl"
+            style={delay(300)}
+          >
+            <RepoBar tryUrl={GITHUB_REPO_URL} pulseAt={800} />
           </div>
-        </Reveal>
+        </Sequence>
       </main>
 
       {/* H9. Footer */}

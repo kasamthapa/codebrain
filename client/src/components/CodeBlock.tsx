@@ -4,7 +4,14 @@ import Doodle from "./Doodle";
 // "46: const x = 1" -> gutter "46", text "const x = 1"
 const NUMBERED = /^\s*(\d+):(?: )?(.*)$/;
 
-export default function CodeBlock({ code }: { code: string }) {
+// reveal: how many lines are visible so far (they keep their space); omit to show all
+export default function CodeBlock({
+  code,
+  reveal,
+}: {
+  code: string;
+  reveal?: number;
+}) {
   const lines = code
     .replace(/\n$/, "")
     .split("\n")
@@ -20,7 +27,10 @@ export default function CodeBlock({ code }: { code: string }) {
       <pre className="sketch-sm max-w-full overflow-x-auto bg-paper-2 pb-3 pt-12 text-[13px] leading-6">
         <code className="block w-max min-w-full pr-3 font-mono">
           {lines.map((l, i) => (
-            <div key={i} className="flex min-h-6">
+            <div
+              key={i}
+              className={`flex min-h-6 transition-opacity duration-[var(--t-fast)] ${reveal !== undefined && i >= reveal ? "opacity-0" : ""}`}
+            >
               {hasGutter && (
                 <span
                   className="shrink-0 select-none border-r border-rule pl-3 pr-2 text-right text-pencil"
@@ -36,7 +46,10 @@ export default function CodeBlock({ code }: { code: string }) {
       </pre>
       <div className="absolute right-2 top-1">
         {/* copies the code without the gutter line numbers */}
-        <CopyButton text={() => lines.map((l) => l.text).join("\n")} label="Copy code">
+        <CopyButton
+          text={() => lines.map((l) => l.text).join("\n")}
+          label="Copy code"
+        >
           <Doodle kind="copy" className="h-4 w-4" />
           Copy
         </CopyButton>

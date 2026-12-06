@@ -2,17 +2,6 @@
 @tailwind components;
 @tailwind utilities;
 
-@keyframes fadeUp {
-  from {
-    opacity: 0;
-    transform: translateY(6px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
 @keyframes dotBounce {
   0%,
   80%,
@@ -191,6 +180,26 @@
   border-color: theme("colors.leaf");
   animation: pop var(--t-med) var(--ease-film) both;
 }
+/* chapter 03 chip: the mint highlighter sweeps in from the left, and the chip lifts on hover */
+.sweep-in .highlight-mint {
+  background-repeat: no-repeat;
+  background-size: 0% 100%;
+}
+.sweep-in.play .highlight-mint {
+  animation: sweep 600ms var(--ease-film) var(--d, 0ms) both;
+}
+.lift-chip a {
+  transition: transform var(--t-fast) var(--ease-film);
+}
+.lift-chip a:hover {
+  transform: translateY(-2px);
+}
+.lift-chip a svg:last-child {
+  transition: transform var(--t-fast) var(--ease-film);
+}
+.lift-chip a:hover svg:last-child {
+  transform: translate(2px, -2px);
+}
 /* scroll-drawn path: --progress is written by useScrollProgress on an ancestor */
 .draw-scroll {
   stroke-dasharray: var(--len);
@@ -266,10 +275,6 @@
     @apply focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-leaf;
   }
 
-  .fade-up {
-    animation: fadeUp 0.5s ease-out both;
-  }
-
   /* thinking: three bouncing dots */
   .dots {
     display: inline-flex;
@@ -322,6 +327,13 @@
   }
   .anim.a-pulse {
     opacity: 0 !important;
+  }
+  .sweep-in .highlight-mint {
+    background-size: 100% 100% !important;
+  }
+  .lift-chip a:hover,
+  .lift-chip a:hover svg:last-child {
+    transform: none !important;
   }
   .a-draw,
   .draw-scroll {

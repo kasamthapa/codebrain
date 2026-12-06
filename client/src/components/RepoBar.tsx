@@ -8,7 +8,13 @@ import SketchButton from "./SketchButton";
 import StickyNote from "./StickyNote";
 
 // The repo input: a clean, solid search-style bar. Owns its own form state, submit and error.
-export default function RepoBar({ tryUrl }: { tryUrl: string }) {
+export default function RepoBar({
+  tryUrl,
+  pulseAt,
+}: {
+  tryUrl: string;
+  pulseAt?: number; // ms: one soft ring pulse around the bar, started by a parent Sequence
+}) {
   const [value, setValue] = useState("");
   const [invalid, setInvalid] = useState(false);
   const [error, setError] = useState("");
@@ -119,7 +125,14 @@ export default function RepoBar({ tryUrl }: { tryUrl: string }) {
           Start here: paste a GitHub repo link
         </label>
         <div className="relative mt-3">
-          <div className="flex h-14 items-center gap-3 rounded-2xl border-2 border-ink bg-card px-4 shadow-[4px_4px_0_theme(colors.ink)] focus-within:border-leaf transition-[border-color,box-shadow] duration-[var(--t-fast)] ease-[var(--ease-film)] focus-within:ring-4 focus-within:ring-leaf/20 sm:h-16 sm:pr-56">
+          <div className="relative flex h-14 items-center gap-3 rounded-2xl border-2 border-ink bg-card px-4 shadow-[4px_4px_0_theme(colors.ink)] focus-within:border-leaf transition-[border-color,box-shadow] duration-[var(--t-fast)] ease-[var(--ease-film)] focus-within:ring-4 focus-within:ring-leaf/20 sm:h-16 sm:pr-56">
+            {pulseAt !== undefined && (
+              <span
+                aria-hidden="true"
+                className="anim a-pulse pointer-events-none absolute inset-0 rounded-2xl shadow-[0_0_0_6px_theme(colors.leaf)]"
+                style={{ "--d": `${pulseAt}ms` } as React.CSSProperties}
+              />
+            )}
             <Doodle
               kind="github"
               className="h-[22px] w-[22px] shrink-0 text-ink"
