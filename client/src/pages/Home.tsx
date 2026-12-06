@@ -4,7 +4,10 @@ import CitationChip from "../components/CitationChip";
 import CodeBlock from "../components/CodeBlock";
 import Doodle from "../components/Doodle";
 import RepoBar from "../components/RepoBar";
+import DrawPath from "../components/DrawPath";
+import Sequence from "../components/Sequence";
 import StickyNote from "../components/StickyNote";
+import { delay } from "../lib/motion";
 
 const GITHUB_REPO_URL = "https://github.com/kasamthapa/codebrain";
 
@@ -41,15 +44,18 @@ export default function Home() {
   return (
     <div className="overflow-x-clip">
       {/* H2. Nav */}
-      <header className="mx-auto flex max-w-6xl items-center justify-between px-4 py-4 md:px-6">
+      <header className="play a-fade mx-auto flex max-w-6xl items-center justify-between px-4 py-4 md:px-6">
         <Link
           to="/"
-          className="focus-ring flex items-center gap-1 font-hand text-3xl font-bold leading-none"
+          className="group focus-ring flex items-center gap-1 font-hand text-3xl font-bold leading-none"
         >
           <span>
             <span className="text-leaf">Code</span>Brain
           </span>
-          <Doodle kind="star" className="h-5 w-5 text-leaf" />
+          <Doodle
+            kind="star"
+            className="h-5 w-5 text-leaf transition-transform duration-[var(--t-fast)] ease-[var(--ease-film)] group-hover:rotate-[20deg]"
+          />
         </Link>
         <a
           href={GITHUB_REPO_URL}
@@ -64,38 +70,86 @@ export default function Home() {
 
       <main>
         {/* H3. Hero */}
-        <div className="fade-up mx-auto flex max-w-3xl flex-col items-center px-4 pb-10 pt-10 text-center md:min-h-[70vh] md:justify-center md:px-6 md:py-10">
-          <p className="font-mono text-sm text-pencil">
+        <Sequence className="mx-auto flex max-w-3xl flex-col items-center px-4 pb-10 pt-10 text-center md:min-h-[70vh] md:justify-center md:px-6 md:py-10">
+          <p
+            className="anim a-rise font-mono text-sm text-pencil"
+            style={delay(0)}
+          >
             CodeBrain · for code you didn't write
           </p>
           <h1 className="mt-5 w-full font-hand text-[3.5rem] font-bold leading-[0.95] md:text-[6rem] lg:w-[52rem] lg:max-w-none">
-            Every repo has a story.
+            <span className="anim a-wipe inline-block" style={delay(120)}>
+              Every repo has a story.
+            </span>
             <br />
             <span className="relative inline-block">
-              <span className="relative z-10">Ask it.</span>
-              <Doodle
-                kind="underline"
+              <span
+                className="anim a-wipe relative z-10 inline-block"
+                style={delay(420)}
+              >
+                Ask it.
+              </span>
+              <svg
+                aria-hidden="true"
+                focusable="false"
+                viewBox="0 0 200 14"
+                preserveAspectRatio="none"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth={8}
+                strokeLinecap="round"
+                strokeLinejoin="round"
                 className="absolute -bottom-1 left-0 z-0 h-3 w-full text-butter md:h-4"
-              />
+              >
+                <DrawPath
+                  d="M3 9 C35 3 70 12 105 7 S170 4 197 8"
+                  delay={750}
+                  duration={500}
+                />
+              </svg>
             </span>
           </h1>
-          <p className="mt-6 max-w-xl text-lg text-ink/80 md:text-xl">
+          <p
+            className="anim a-rise mt-6 max-w-xl text-lg text-ink/80 md:text-xl"
+            style={delay(900)}
+          >
             Paste a GitHub link, ask in plain words, and get answers that point
             to the exact lines in the code.
           </p>
-          <div className="relative mt-10 w-full max-w-2xl">
+          <div
+            className="anim a-rise relative mt-10 w-full max-w-2xl"
+            style={delay(1050)}
+          >
             <div
               aria-hidden="true"
               className="absolute right-full top-8 mr-3 hidden items-center gap-1 lg:flex"
             >
-              <span className="whitespace-nowrap font-hand text-2xl text-leaf">
+              <span
+                className="anim a-rise whitespace-nowrap font-hand text-2xl text-leaf"
+                style={delay(1350)}
+              >
                 start here
               </span>
-              <Doodle kind="arrow" className="h-6 w-12 text-leaf" />
+              <svg
+                focusable="false"
+                viewBox="0 0 80 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth={2.5}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className="h-6 w-12 text-leaf"
+              >
+                <DrawPath
+                  d="M3 13 C20 5 38 21 70 12 M60 4 L71 12 L60 19"
+                  delay={1350}
+                  duration={500}
+                />
+              </svg>
             </div>
             <RepoBar tryUrl={GITHUB_REPO_URL} />
           </div>
-        </div>
+        </Sequence>
 
         {/* H5-H7. Chapters 01-05, one column with a thread down the margin */}
         <div className="relative mx-auto max-w-3xl px-4 md:px-6">

@@ -84,7 +84,12 @@ export default function RepoBar({ tryUrl }: { tryUrl: string }) {
     );
   } else if (slug) {
     helper = (
-      <span className="font-semibold text-leaf">✓ Ready to read {slug}</span>
+      <span
+        key="valid"
+        className="anim play a-pop inline-block font-semibold text-leaf"
+      >
+        ✓ Ready to read {slug}
+      </span>
     );
   } else {
     helper = (
@@ -114,7 +119,7 @@ export default function RepoBar({ tryUrl }: { tryUrl: string }) {
           Start here: paste a GitHub repo link
         </label>
         <div className="relative mt-3">
-          <div className="flex h-14 items-center gap-3 rounded-2xl border-2 border-ink bg-card px-4 shadow-[4px_4px_0_theme(colors.ink)] focus-within:border-leaf focus-within:ring-4 focus-within:ring-leaf/20 sm:h-16 sm:pr-56">
+          <div className="flex h-14 items-center gap-3 rounded-2xl border-2 border-ink bg-card px-4 shadow-[4px_4px_0_theme(colors.ink)] focus-within:border-leaf transition-[border-color,box-shadow] duration-[var(--t-fast)] ease-[var(--ease-film)] focus-within:ring-4 focus-within:ring-leaf/20 sm:h-16 sm:pr-56">
             <Doodle
               kind="github"
               className="h-[22px] w-[22px] shrink-0 text-ink"
@@ -142,7 +147,21 @@ export default function RepoBar({ tryUrl }: { tryUrl: string }) {
             disabled={isSubmitting || !value.trim()}
             className="mt-3 min-h-12 w-full text-base sm:absolute sm:right-2 sm:top-2 sm:mt-0 sm:h-12 sm:w-auto sm:px-5"
           >
-            Read this repo →
+            <span className="grid">
+              <span
+                className={`[grid-area:1/1] transition-opacity duration-150 ${isSubmitting ? "opacity-0" : "opacity-100"}`}
+              >
+                Read this repo →
+              </span>
+              <span
+                aria-hidden="true"
+                className={`flex items-center justify-center [grid-area:1/1] transition-opacity duration-150 ${isSubmitting ? "opacity-100" : "opacity-0"}`}
+              >
+                <span
+                  className={`h-4 w-4 rounded-full border-2 border-ink/30 border-t-ink ${isSubmitting ? "motion-safe:animate-spin" : ""}`}
+                />
+              </span>
+            </span>
           </SketchButton>
         </div>
       </form>
@@ -178,7 +197,7 @@ export default function RepoBar({ tryUrl }: { tryUrl: string }) {
           color="blossom"
           title="Couldn't index that"
           role="alert"
-          className="mt-4"
+          className="play a-rise-jitter mt-4"
         >
           <p className="text-sm">{error}</p>
         </StickyNote>
