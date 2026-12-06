@@ -6,7 +6,7 @@ import { embedChunk } from "../services/embeding.service";
 import { isIndexed, Storage } from "../services/storage.service";
 
 import { retrieveChunks } from "../services/retrieval.service";
-import { llmService } from "../services/llm.service";
+import { llmService, rewriteQuestion } from "../services/llm.service";
 import { ApiResponse } from "../utils/ApiResponse";
 
 const MAX_CHUNKS = 900;
@@ -37,18 +37,19 @@ export const indexController = async (req: Request, res: Response) => {
 };
 export const userQueryController = async (req: Request, res: Response) => {
   console.log(req.body.repoUrl);
-  const { repoUrl, question } = req.body;
+  const { repoUrl, question, history = [] } = req.body;
   if (!repoUrl || !question)
     throw new ApiError(401, "repoUrl or question is missing");
   res.setHeader("Content-Type", "text/event-stream");
   res.setHeader("Cache-Control", "no-cache");
   res.setHeader("Connection", "keep-alive");
-  const similarChunks = await retrieveChunks(question, repoUrl);
+  const searchQuestion = await rewriteQuestion(question, history);
+  const similarChunks = await retrieveChunks(searchQuestion, repoUrl);
   if (similarChunks.length === 0) {
     res.write("data: No relevant code found for this question\n\n");
     res.end();
     return;
   }
 
-  await llmService(question, similarChunks, res);
+  await llmService(searchQuestion, similarChunks, res);
 };

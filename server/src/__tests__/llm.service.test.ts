@@ -1,5 +1,5 @@
 import { describe, vi, test, expect } from "vitest";
-import { llmService } from "../services/llm.service";
+import { llmService, rewriteQuestion } from "../services/llm.service";
 import { Response } from "express";
 
 const mockGenerateContentStream = vi.hoisted(() =>
@@ -8,15 +8,34 @@ const mockGenerateContentStream = vi.hoisted(() =>
     yield { text: " World" };
   }),
 );
+const mockGenerateContent = vi.hoisted(() => vi.fn());
 vi.mock("@google/genai", () => {
   const GoogleGenAI = vi.fn().mockImplementation(function construct() {
     return {
       models: {
+        generateContent: mockGenerateContent,
         generateContentStream: mockGenerateContentStream,
       },
     };
   });
   return { GoogleGenAI };
+});
+
+describe("rewriteQuestion", () => {
+  test("returns the question without calling the model when history is empty", async () => {
+    expect(await rewriteQuestion("How does auth work?", [])).toBe(
+      "How does auth work?",
+    );
+    expect(mockGenerateContent).not.toHaveBeenCalled();
+  });
+  test("returns the original question if the model throws", async () => {
+    mockGenerateContent.mockRejectedValueOnce(new Error("API failed"));
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    const result = await rewriteQuestion("what about it?", [
+      { role: "user", text: "How does auth work?" },
+    ]);
+    expect(result).toBe("what about it?");
+  });
 });
 
 describe("llm service", () => {

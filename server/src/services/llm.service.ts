@@ -15,6 +15,45 @@ const numberLines = (chunk: retrievalReturnType): string => {
   return lines.map((line, i) => `${chunk.startLine + i}: ${line}`).join("\n");
 };
 
+export const rewriteQuestion = async (
+  question: string,
+  history: { role: string; text: string }[],
+): Promise<string> => {
+  if (history.length === 0) return question;
+  const prompt = `You rewrite follow-up questions about a codebase so they can be searched on their own.
+
+You are given the recent chat history (at most the last 5 turns) and a new question.
+
+Rules:
+- If the new question depends on the history (it uses words like "it", "that", "this", "there", or leaves out what it is about), rewrite it so it makes sense to someone who never saw the history. Replace those words with the exact names from the history: files, functions, features.
+- If the new question already makes sense on its own, return it exactly as it is, even if the topic is different from the history.
+- Do not answer the question. Only rewrite it.
+- Return only the question, as one line of plain text. No explanation, no quotes, no labels like "Rewritten question:".
+
+###History:
+${history.map((m) => `${m.role}: ${m.text}`).join("\n")}
+
+###New question:
+${question}`;
+  try {
+    const response = await ai.models.generateContent({
+      model: "gemini-2.5-flash",
+      contents: prompt,
+    });
+    const rewritten = response.text?.trim();
+    if (!rewritten) {
+      console.warn("rewriteQuestion: empty result, using original question");
+      return question;
+    }
+    if (env.EVAL_LOG === "true")
+      console.log({ original: question, rewritten });
+    return rewritten;
+  } catch (e) {
+    console.warn("rewriteQuestion failed, using original question:", e);
+    return question;
+  }
+};
+
 export const llmService = async (
   question: string,
   chunks: retrievalReturnType[],
