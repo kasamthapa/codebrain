@@ -6,15 +6,11 @@ import Doodle from "../components/Doodle";
 import RepoBar from "../components/RepoBar";
 import DrawPath from "../components/DrawPath";
 import Sequence from "../components/Sequence";
+import StoryThread from "../components/StoryThread";
 import StickyNote from "../components/StickyNote";
 import { delay } from "../lib/motion";
 
 const GITHUB_REPO_URL = "https://github.com/kasamthapa/codebrain";
-
-// a wobbly vertical line that tiles down the margin (stroke is the "rule" colour)
-const THREAD = `url("data:image/svg+xml,${encodeURIComponent(
-  `<svg xmlns="http://www.w3.org/2000/svg" width="12" height="120" viewBox="0 0 12 120" fill="none" stroke="#E4DCCB" stroke-width="2" stroke-linecap="round"><path d="M6 0 C0 15 0 45 6 60 C12 75 12 105 6 120"/></svg>`,
-)}")`;
 
 const DEMO_CODE = `13: const response = await ai.models.embedContent({
 14:   model: "gemini-embedding-001",
@@ -152,13 +148,7 @@ export default function Home() {
         </Sequence>
 
         {/* H5-H7. Chapters 01-05, one column with a thread down the margin */}
-        <div className="relative mx-auto max-w-3xl px-4 md:px-6">
-          <div
-            aria-hidden="true"
-            className="absolute -left-4 top-0 hidden h-full w-3 bg-repeat-y lg:block"
-            style={{ backgroundImage: THREAD }}
-          />
-
+        <StoryThread>
           <Chapter
             number="01"
             kicker="The problem"
@@ -172,7 +162,7 @@ export default function Home() {
               </>
             }
           >
-            <p className="max-w-xl">
+            <p className="anim a-rise max-w-xl" style={delay(150)}>
               There's a README, a src folder, and forty files that all look
               important. You only want to know how one feature works.
             </p>
@@ -183,7 +173,7 @@ export default function Home() {
             kicker="The question"
             heading="So you ask it instead."
           >
-            <p className="max-w-xl">
+            <p className="anim a-rise max-w-xl" style={delay(150)}>
               Type a question the way you'd ask a teammate. CodeBrain finds the
               code that answers it and explains it in plain words.
             </p>
@@ -229,7 +219,7 @@ export default function Home() {
             kicker="The proof"
             heading="And it shows its work."
           >
-            <p className="max-w-xl">
+            <p className="anim a-rise max-w-xl" style={delay(150)}>
               Every answer points to the exact file and lines it used. One click
               opens them on GitHub, so you never have to take its word for it.
             </p>
@@ -300,7 +290,7 @@ export default function Home() {
               fixes.
             </p>
           </Chapter>
-        </div>
+        </StoryThread>
 
         {/* H8. Final chapter */}
         <Reveal className="mx-auto max-w-3xl px-4 py-20 text-center md:px-6 md:py-28">

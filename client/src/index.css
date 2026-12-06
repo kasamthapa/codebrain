@@ -185,6 +185,12 @@
   animation-name: pulse;
   animation-duration: var(--dur, 1200ms);
 }
+/* story-thread chapter marker: outlined until the drawn line reaches it, then filled */
+.marker.is-lit {
+  background-color: theme("colors.leaf");
+  border-color: theme("colors.leaf");
+  animation: pop var(--t-med) var(--ease-film) both;
+}
 /* scroll-drawn path: --progress is written by useScrollProgress on an ancestor */
 .draw-scroll {
   stroke-dasharray: var(--len);
