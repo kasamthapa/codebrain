@@ -14,20 +14,19 @@ export default function CitationChip({ path, lines, repoUrl }: Props) {
     ? ` ${lines.includes("-") ? "lines" : "line"} ${lines.replace("-", "–")}`
     : "";
   const look =
-    "highlight-mint font-mono text-[13px] leading-6 text-ink [overflow-wrap:anywhere]";
+    "highlight-mint inline-flex max-w-full items-start gap-1 align-baseline font-mono text-[13px] leading-6 text-ink";
   const body = (
     <>
-      <Doodle
-        kind="file"
-        className="mr-1 inline-block h-3.5 w-3.5 -translate-y-px align-middle"
-      />
-      {lines ? `${path}:${lines}` : path}
-      {href && (
-        <Doodle
-          kind="external"
-          className="ml-1 inline-block h-3 w-3 -translate-y-px align-middle"
-        />
-      )}
+      <Doodle kind="file" className="mt-1 h-3.5 w-3.5 shrink-0" />
+      <span className="min-w-0 [overflow-wrap:anywhere]">
+        {lines ? `${path}:${lines}` : path}
+        {href && (
+          <Doodle
+            kind="external"
+            className="ml-1 inline-block h-3 w-3 -translate-y-px align-middle"
+          />
+        )}
+      </span>
     </>
   );
 
