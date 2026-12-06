@@ -7,6 +7,7 @@ export const chunkCode = (
   extension: string,
 ): Chunk[] => {
   try {
+    if (extension === "md") return chunkMarkdown(content, filePath, extension);
     if (
       extension !== "ts" &&
       extension !== "tsx" &&
@@ -98,6 +99,35 @@ export const chunkCode = (
     return [];
   }
 };
+
+// one chunk per heading section; text before the first heading is its own section
+// shortcut: '#' lines inside fenced code blocks also split, fix if READMEs need it
+function chunkMarkdown(
+  content: string,
+  filePath: string,
+  extension: string,
+): Chunk[] {
+  const lines = content.split(/\r?\n/);
+  const starts = [0];
+  lines.forEach((line, i) => {
+    if (i > 0 && line.startsWith("#")) starts.push(i);
+  });
+  const chunks: Chunk[] = [];
+  starts.forEach((start, k) => {
+    const end = k + 1 < starts.length ? starts[k + 1] : lines.length;
+    const text = lines.slice(start, end).join("\n");
+    if (text.trim() === "") return;
+    chunks.push({
+      content: text,
+      filePath,
+      startLine: start + 1,
+      endLine: end,
+      type: "other",
+      extension,
+    });
+  });
+  return chunks;
+}
 
 //function to get type of declaration
 function getChunkType(

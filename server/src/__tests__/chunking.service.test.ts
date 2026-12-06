@@ -71,4 +71,29 @@ describe("services.chunkingService", () => {
       },
     ]);
   });
+
+  describe("markdown", () => {
+    const readme = "intro\n\n## A\na1\na2\n## B\nb1";
+    const expected = [
+      { startLine: 1, endLine: 2 },
+      { startLine: 3, endLine: 5 },
+      { startLine: 6, endLine: 7 },
+    ];
+
+    test.each([
+      ["LF", readme],
+      ["CRLF", readme.replace(/\n/g, "\r\n")],
+    ])("splits README at headings (%s)", (_n, input) => {
+      const chunks = chunkCode(input, "README.md", "md");
+      expect(
+        chunks.map((c) => ({ startLine: c.startLine, endLine: c.endLine })),
+      ).toEqual(expected);
+      for (const c of chunks) {
+        expect(c.type).toBe("other");
+        expect(c.content.split(/\r?\n/).length).toBe(
+          c.endLine - c.startLine + 1,
+        );
+      }
+    });
+  });
 });

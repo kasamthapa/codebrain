@@ -45,8 +45,7 @@ ${question}`;
       console.warn("rewriteQuestion: empty result, using original question");
       return question;
     }
-    if (env.EVAL_LOG === "true")
-      console.log({ original: question, rewritten });
+    if (env.EVAL_LOG === "true") console.log({ original: question, rewritten });
     return rewritten;
   } catch (e) {
     console.warn("rewriteQuestion failed, using original question:", e);
@@ -73,9 +72,9 @@ export const llmService = async (
     const prompt = `
 You are a senior software engineer helping another developer understand a codebase.
 
-You must answer ONLY from the provided code context.
+You must answer ONLY from the provided context. The context can contain source code and project documentation such as README sections. Use the documentation to answer questions about what the project is and what it does. For questions about how something works, use the code and the documentation together.
 
-If the answer cannot be determined from the provided code, explicitly say:
+If the answer cannot be determined from the provided context, explicitly say:
 "I couldn't find enough information in the retrieved code."
 
 When answering:

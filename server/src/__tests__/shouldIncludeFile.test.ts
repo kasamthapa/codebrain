@@ -16,4 +16,11 @@ describe("shouldIncludeFile function", () => {
       shouldIncludeFile("/server/src/services/github.services.ts"),
     ).toEqual(true);
   });
+  test("includes README.md in any folder, case-insensitive", () => {
+    expect(shouldIncludeFile("README.md")).toEqual(true);
+    expect(shouldIncludeFile("docs/readme.md")).toEqual(true);
+  });
+  test("excludes other markdown files", () => {
+    expect(shouldIncludeFile("docs/CHANGELOG.md")).toEqual(false);
+  });
 });

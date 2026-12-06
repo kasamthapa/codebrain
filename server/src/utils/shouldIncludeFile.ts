@@ -34,5 +34,7 @@ export function shouldIncludeFile(path: string): boolean {
     path.endsWith(ext),
   );
   if (hasInValidExtension) return false;
+  // only README.md is indexed among markdown files
+  if (/\.md$/i.test(path) && !/(^|\/)readme\.md$/i.test(path)) return false;
   return true;
 }
