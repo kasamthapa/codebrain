@@ -340,3 +340,42 @@
     stroke-dashoffset: 0 !important;
   }
 }
+
+/* page turn: the old page lifts away, the new one settles in; the logo stays put */
+@keyframes vt-out {
+  from {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-24px);
+  }
+}
+@keyframes vt-in {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+::view-transition-old(root) {
+  animation: vt-out 300ms var(--ease-film) both;
+}
+::view-transition-new(root) {
+  animation: vt-in 450ms var(--ease-film) 100ms both;
+}
+::view-transition-group(brand) {
+  animation-duration: var(--t-med);
+  animation-timing-function: var(--ease-film);
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}

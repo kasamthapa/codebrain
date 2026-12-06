@@ -278,6 +278,8 @@ function ChatPage() {
       <header className="flex shrink-0 items-center gap-2 border-b border-rule px-3 py-2 md:px-5">
         <Link
           to="/"
+          viewTransition
+          style={{ viewTransitionName: "brand" }}
           className="focus-ring shrink-0 font-hand text-2xl font-bold leading-none"
         >
           CodeBrain
@@ -308,7 +310,7 @@ function ChatPage() {
         </SketchButton>
         <SketchButton
           variant="ghost"
-          onClick={() => navigate("/")}
+          onClick={() => navigate("/", { viewTransition: true })}
           aria-label="New repo"
           className="px-2 py-1 text-xs"
         >

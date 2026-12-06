@@ -241,6 +241,7 @@ export default function Home() {
       <header className="play a-fade mx-auto flex max-w-6xl items-center justify-between px-4 py-4 md:px-6">
         <Link
           to="/"
+          style={{ viewTransitionName: "brand" }}
           className="group focus-ring flex items-center gap-1 font-hand text-3xl font-bold leading-none"
         >
           <span>

@@ -54,6 +54,7 @@ export default function RepoBar({
       addRecentRepo(normalized);
       navigate("/chat", {
         state: { repoUrl: normalized, indexMessage: response.message },
+        viewTransition: true,
       });
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } catch (err: any) {
