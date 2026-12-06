@@ -11,6 +11,7 @@ import Doodle from "../components/Doodle";
 import SketchButton from "../components/SketchButton";
 import StickyNote from "../components/StickyNote";
 import { extractCitations, parseCitation } from "../lib/citations";
+import { delay } from "../lib/motion";
 import type { Citation } from "../lib/citations";
 
 // Define what a message looks like
@@ -340,7 +341,7 @@ function ChatPage() {
               {indexMessage && (
                 <StickyNote
                   color="mint"
-                  className="mx-auto w-fit max-w-full text-sm font-bold"
+                  className="play a-pop mx-auto w-fit max-w-full text-sm font-bold"
                 >
                   ✓ Indexed
                 </StickyNote>
@@ -350,12 +351,13 @@ function ChatPage() {
                 <strong className="font-bold">{repoLabel}</strong>
               </p>
               <div className="flex flex-col items-center gap-2">
-                {EXAMPLES.map((text) => (
+                {EXAMPLES.map((text, i) => (
                   <button
                     key={text}
                     type="button"
                     onClick={() => setQuery(text)}
-                    className="sketch-sm sketch-press focus-ring min-h-10 max-w-full bg-lilac px-3 py-2 text-sm"
+                    style={delay(i * 80)}
+                    className="play a-rise lift sketch-sm focus-ring min-h-10 max-w-full bg-lilac px-3 py-2 text-sm"
                   >
                     {text}
                   </button>
@@ -368,7 +370,10 @@ function ChatPage() {
             const streamingThis =
               isStreaming && msg.role === "bot" && msg === last;
             return msg.role === "user" ? (
-              <div key={msg.id} className="flex min-w-0 justify-end">
+              <div
+                key={msg.id}
+                className="play a-slide flex min-w-0 justify-end"
+              >
                 <div className="min-w-0 max-w-[85%]">
                   <p className="mb-0.5 text-right font-hand text-lg leading-none text-pencil">
                     you
@@ -383,7 +388,7 @@ function ChatPage() {
                 </div>
               </div>
             ) : (
-              <div key={msg.id} className="min-w-0">
+              <div key={msg.id} className="play a-rise min-w-0">
                 <p className="mb-0.5 font-hand text-lg leading-none text-leaf">
                   codebrain
                 </p>
@@ -423,21 +428,30 @@ function ChatPage() {
           )}
 
           {error && (
-            <StickyNote color="blossom" role="alert" className="text-sm">
+            <StickyNote
+              color="blossom"
+              role="alert"
+              className="play a-rise-jitter text-sm"
+            >
               {error}
             </StickyNote>
           )}
         </div>
 
-        {showJump && (
+        <div className="pointer-events-none absolute inset-x-0 bottom-3 flex justify-center">
           <button
             type="button"
             onClick={jumpToLatest}
-            className="sketch-sm sketch-press focus-ring absolute bottom-3 left-1/2 min-h-10 -translate-x-1/2 bg-paper px-3 py-1 text-sm font-bold"
+            inert={!showJump}
+            className={`sketch-sm sketch-press focus-ring min-h-10 bg-paper px-3 py-1 text-sm font-bold transition-[opacity,transform] duration-[var(--t-fast)] ease-[var(--ease-film)] ${
+              showJump
+                ? "pointer-events-auto translate-y-0 opacity-100"
+                : "translate-y-2 opacity-0"
+            }`}
           >
             ↓ Jump to latest
           </button>
-        )}
+        </div>
       </div>
 
       {/* input */}
@@ -486,7 +500,7 @@ function ChatPage() {
 function AnswerFooter({ text, repoUrl }: { text: string; repoUrl: string }) {
   const sources = extractCitations(text);
   return (
-    <div className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-2 border-t border-rule pt-2">
+    <div className="play a-fade mt-3 flex flex-wrap items-center gap-x-2 gap-y-2 border-t border-rule pt-2">
       {sources.length > 0 && (
         <>
           <span className="font-hand text-base text-pencil">Sources</span>

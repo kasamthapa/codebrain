@@ -200,6 +200,13 @@
 .lift-chip a:hover svg:last-child {
   transform: translate(2px, -2px);
 }
+/* hover lift for chips */
+.lift {
+  transition: transform var(--t-fast) var(--ease-film);
+}
+.lift:hover {
+  transform: translateY(-2px);
+}
 /* scroll-drawn path: --progress is written by useScrollProgress on an ancestor */
 .draw-scroll {
   stroke-dasharray: var(--len);
@@ -331,6 +338,7 @@
   .sweep-in .highlight-mint {
     background-size: 100% 100% !important;
   }
+  .lift:hover,
   .lift-chip a:hover,
   .lift-chip a:hover svg:last-child {
     transform: none !important;

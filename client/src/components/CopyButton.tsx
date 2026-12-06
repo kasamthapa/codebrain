@@ -42,16 +42,23 @@ export default function CopyButton({
         aria-label={label}
         className="px-2 py-1 text-xs"
       >
-        {children}
-      </SketchButton>
-      {copied && (
-        <span
-          role="status"
-          className="sketch-sm absolute right-0 top-full z-20 mt-1.5 whitespace-nowrap bg-mint px-2 py-0.5 text-xs font-bold"
-        >
-          Copied ✓
+        {/* both labels share one grid cell, so the button never changes size while they crossfade */}
+        <span className="grid" aria-hidden="true">
+          <span
+            className={`inline-flex items-center gap-2 [grid-area:1/1] transition-opacity duration-[var(--t-fast)] ${copied ? "opacity-0" : "opacity-100"}`}
+          >
+            {children}
+          </span>
+          <span
+            className={`flex items-center justify-center [grid-area:1/1] transition-opacity duration-[var(--t-fast)] ${copied ? "opacity-100" : "opacity-0"}`}
+          >
+            Copied ✓
+          </span>
         </span>
-      )}
+      </SketchButton>
+      <span role="status" className="sr-only">
+        {copied ? "Copied" : ""}
+      </span>
     </span>
   );
 }
