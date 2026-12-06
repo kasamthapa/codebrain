@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState } from "react";
+import { useRef } from "react";
 import type { ReactNode } from "react";
+import { useInView } from "../hooks/useInView";
 
-// Fades a section up the first time it scrolls into view. Shown at once under reduced motion.
+// Fades a section up once it scrolls into view. Final state at once under reduced motion.
 export function Reveal({
   id,
   className = "",
@@ -12,33 +13,12 @@ export function Reveal({
   children: ReactNode;
 }) {
   const ref = useRef<HTMLElement>(null);
-  const [shown, setShown] = useState(
-    () =>
-      typeof IntersectionObserver === "undefined" ||
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches,
-  );
-
-  useEffect(() => {
-    const el = ref.current;
-    if (shown || !el) return;
-    const io = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setShown(true);
-          io.disconnect();
-        }
-      },
-      { threshold: 0.1 },
-    );
-    io.observe(el);
-    return () => io.disconnect();
-  }, [shown]);
-
+  const inView = useInView(ref, { once: true, threshold: 0.1 });
   return (
     <section
       ref={ref}
       id={id}
-      className={`${className} ${shown ? "fade-up" : "opacity-0"}`}
+      className={`anim a-rise ${inView ? "play" : ""} ${className}`}
     >
       {children}
     </section>
