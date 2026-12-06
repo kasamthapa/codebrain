@@ -9,7 +9,11 @@ interface Props {
 
 export default function CitationChip({ path, lines, repoUrl }: Props) {
   const [start, end] = lines ? lines.split("-").map(Number) : [];
-  const href = repoUrl ? githubLink(repoUrl, path, start, end) : null;
+  // a bare filename can't be placed in the repo, so it gets no link
+  const href =
+    repoUrl && path.includes("/")
+      ? githubLink(repoUrl, path, start, end)
+      : null;
   const where = lines
     ? ` ${lines.includes("-") ? "lines" : "line"} ${lines.replace("-", "–")}`
     : "";

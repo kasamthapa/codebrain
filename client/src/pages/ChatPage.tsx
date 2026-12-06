@@ -246,7 +246,7 @@ function ChatPage() {
 
   function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    if (!question.trim()) return;
+    if (!question.trim() || isStreaming) return;
 
     setQuery(question);
     setQuestion(""); // Clear the input right away
@@ -457,7 +457,7 @@ function ChatPage() {
                 !e.nativeEvent.isComposing
               ) {
                 e.preventDefault();
-                formRef.current?.requestSubmit();
+                if (!isStreaming) formRef.current?.requestSubmit();
               }
             }}
             placeholder="Ask about this repo…"
@@ -468,7 +468,7 @@ function ChatPage() {
           />
           <SketchButton
             type="submit"
-            disabled={!question.trim()}
+            disabled={!question.trim() || isStreaming}
             aria-label="Send"
             className="h-10 w-10 shrink-0 !rounded-full !p-0"
           >
