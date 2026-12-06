@@ -6,6 +6,7 @@ export default {
       colors: {
         paper: "#FBF7EE",
         "paper-2": "#F3EEE2",
+        card: "#FFFDF8",
         ink: "#2B2A33",
         pencil: "#6B6673",
         rule: "#E4DCCB",

@@ -1,148 +1,46 @@
-import { Fragment, useEffect, useRef, useState } from "react";
-import type { ReactNode } from "react";
-import { Link, useNavigate } from "react-router-dom";
-import { indexRepo } from "../api/indexRepo.api";
+import { Link } from "react-router-dom";
+import Chapter, { Reveal } from "../components/Chapter";
 import CitationChip from "../components/CitationChip";
 import CodeBlock from "../components/CodeBlock";
 import Doodle from "../components/Doodle";
-import SketchButton from "../components/SketchButton";
+import RepoBar from "../components/RepoBar";
 import StickyNote from "../components/StickyNote";
-import { addRecentRepo, getRecentRepos } from "../lib/recentRepos";
 
 const GITHUB_REPO_URL = "https://github.com/kasamthapa/codebrain";
+
+// a wobbly vertical line that tiles down the margin (stroke is the "rule" colour)
+const THREAD = `url("data:image/svg+xml,${encodeURIComponent(
+  `<svg xmlns="http://www.w3.org/2000/svg" width="12" height="120" viewBox="0 0 12 120" fill="none" stroke="#E4DCCB" stroke-width="2" stroke-linecap="round"><path d="M6 0 C0 15 0 45 6 60 C12 75 12 105 6 120"/></svg>`,
+)}")`;
 
 const DEMO_CODE = `13: const response = await ai.models.embedContent({
 14:   model: "gemini-embedding-001",
 15:   contents: [question],`;
 
-const STEPS = [
-  {
-    title: "Paste",
-    text: "It reads the repo and splits the code into chunks with exact line numbers.",
-  },
-  {
-    title: "Ask",
-    text: "Plain-language questions, and follow-ups remember your recent turns.",
-  },
-  {
-    title: "Check",
-    text: "Every answer cites the file and lines it came from.",
-  },
+const PIPELINE = [
+  "It reads the repo and cuts the code into chunks, keeping every line number.",
+  "Your question finds the five closest chunks.",
+  "The answer is written from those chunks only, quoting their real line numbers.",
 ];
 
-const FEATURES = [
+const STATS = [
   {
-    icon: "code",
-    title: "Grounded in the code",
-    text: "Answers come only from the retrieved code.",
+    label: "Retrieval recall",
+    value: "0/20 → 18/20",
+    context: "on a golden set",
   },
   {
-    icon: "lines",
-    title: "Exact lines, not guesses",
-    text: "Real line numbers are attached to every line, so citations are copied, not counted.",
+    label: "Fully correct citations",
+    value: "3/7 → 6/7",
+    context: "on the same 7 hand-marked questions",
   },
-  {
-    icon: "stream",
-    title: "Streams as it answers",
-    text: "You see the answer appear as it's written.",
-  },
-] as const;
-
-const STACK = [
-  "React",
-  "TypeScript",
-  "Express",
-  "Supabase pgvector",
-  "Gemini 2.5 Flash",
-  "Server-Sent Events",
+  { label: "Follow-up memory", value: "1/3 → 3/3", context: "test cases" },
 ];
-
-// Fades a section up the first time it scrolls into view. Shown at once under reduced motion.
-function Reveal({
-  id,
-  className = "",
-  children,
-}: {
-  id?: string;
-  className?: string;
-  children: ReactNode;
-}) {
-  const ref = useRef<HTMLElement>(null);
-  const [shown, setShown] = useState(
-    () =>
-      typeof IntersectionObserver === "undefined" ||
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches,
-  );
-
-  useEffect(() => {
-    const el = ref.current;
-    if (shown || !el) return;
-    const io = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setShown(true);
-          io.disconnect();
-        }
-      },
-      { threshold: 0.1 },
-    );
-    io.observe(el);
-    return () => io.disconnect();
-  }, [shown]);
-
-  return (
-    <section
-      ref={ref}
-      id={id}
-      className={`${className} ${shown ? "fade-up" : "opacity-0"}`}
-    >
-      {children}
-    </section>
-  );
-}
 
 export default function Home() {
-  const [repoUrl, setRepoUrl] = useState("");
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [error, setError] = useState("");
-  const [recent] = useState(getRecentRepos);
-  const inputRef = useRef<HTMLInputElement>(null);
-  const navigate = useNavigate();
-
-  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    setError("");
-    setIsSubmitting(true);
-    try {
-      const response = await indexRepo(repoUrl);
-      addRecentRepo(repoUrl);
-      navigate("/chat", {
-        state: {
-          repoUrl,
-          indexMessage: response.message,
-        },
-      });
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    } catch (err: any) {
-      setError(err.response?.data?.message || "Something went wrong");
-    } finally {
-      setIsSubmitting(false);
-    }
-  }
-
-  function pickRecent(url: string) {
-    setRepoUrl(url);
-    inputRef.current?.focus();
-  }
-
-  function tryItNow() {
-    inputRef.current?.scrollIntoView({ block: "center" });
-    inputRef.current?.focus({ preventScroll: true });
-  }
-
   return (
     <div className="overflow-x-clip">
-      {/* L1. Nav */}
+      {/* H2. Nav */}
       <header className="mx-auto flex max-w-6xl items-center justify-between px-4 py-4 md:px-6">
         <Link
           to="/"
@@ -153,136 +51,97 @@ export default function Home() {
           </span>
           <Doodle kind="star" className="h-5 w-5 text-leaf" />
         </Link>
-        <nav
-          aria-label="Primary"
-          className="flex items-center gap-6 text-sm font-semibold"
+        <a
+          href={GITHUB_REPO_URL}
+          target="_blank"
+          rel="noreferrer"
+          aria-label="CodeBrain on GitHub"
+          className="focus-ring inline-flex h-10 w-10 items-center justify-center"
         >
-          <a href="#how" className="focus-ring hidden hover:underline md:inline">
-            How it works
-          </a>
-          <a href="#why" className="focus-ring hidden hover:underline md:inline">
-            Why citations
-          </a>
-          {GITHUB_REPO_URL && (
-            <a
-              href={GITHUB_REPO_URL}
-              target="_blank"
-              rel="noreferrer"
-              aria-label="CodeBrain on GitHub"
-              className="focus-ring inline-flex h-10 w-10 items-center justify-center"
-            >
-              <Doodle kind="github" className="h-6 w-6" />
-            </a>
-          )}
-        </nav>
+          <Doodle kind="github" className="h-6 w-6" />
+        </a>
       </header>
 
       <main>
-        {/* L2. Hero */}
-        <Reveal className="py-16 md:py-24">
-          <div className="mx-auto grid max-w-6xl items-center gap-12 px-4 md:grid-cols-2 md:px-6">
-            <div className="min-w-0">
-              <StickyNote
-                color="sky"
-                rotate={-2}
-                className="mb-6 inline-block text-sm font-semibold"
-              >
-                for reading code you didn't write
-              </StickyNote>
-              <h1 className="font-hand text-[3.25rem] font-bold leading-[1.05] md:text-[5rem]">
-                Ask a repo. Get the{" "}
-                <span className="relative inline-block">
-                  <span className="relative z-10">exact lines</span>
-                  <Doodle
-                    kind="underline"
-                    className="absolute -bottom-1 left-0 z-0 h-3 w-full text-butter"
-                  />
-                </span>
-                .
-              </h1>
-              <p className="mt-6 max-w-lg text-lg leading-8">
-                Drop in any GitHub repo and understand it by asking, not
-                skimming. No more opening forty files just to find out how one
-                feature works.
-              </p>
-
-              <form onSubmit={handleSubmit} className="mt-8 max-w-lg">
-                <label htmlFor="repo" className="font-hand text-2xl font-bold">
-                  Paste a GitHub repo
-                </label>
-                <input
-                  id="repo"
-                  ref={inputRef}
-                  type="text"
-                  value={repoUrl}
-                  onChange={(e) => setRepoUrl(e.target.value)}
-                  placeholder="https://github.com/owner/repo"
-                  disabled={isSubmitting}
-                  spellCheck={false}
-                  autoComplete="off"
-                  autoCapitalize="off"
-                  className="sketch focus-ring mt-2 block w-full bg-paper px-5 py-3 font-mono text-base text-ink placeholder:text-pencil disabled:opacity-60"
-                />
-                <SketchButton
-                  type="submit"
-                  disabled={isSubmitting || !repoUrl.trim()}
-                  className="mt-4 w-full text-base md:w-auto md:px-6 md:py-3"
-                >
-                  {isSubmitting ? (
-                    <>
-                      <span className="h-4 w-4 rounded-full border-2 border-ink/30 border-t-ink motion-safe:animate-spin" />
-                      Reading the repo…
-                    </>
-                  ) : (
-                    "Index this repo →"
-                  )}
-                </SketchButton>
-              </form>
-
-              {recent.length > 0 && (
-                <div className="mt-4 flex max-w-lg flex-wrap items-center gap-2">
-                  <span className="text-sm text-pencil">Recent:</span>
-                  {recent.map((url) => (
-                    <button
-                      key={url}
-                      type="button"
-                      onClick={() => pickRecent(url)}
-                      title={url}
-                      className="sketch-sm sketch-press focus-ring max-w-full truncate bg-paper px-2.5 py-1 font-mono text-xs"
-                    >
-                      {url.replace(/^https?:\/\/(www\.)?github\.com\//i, "")}
-                    </button>
-                  ))}
-                </div>
-              )}
-
-              {error && (
-                <StickyNote
-                  color="blossom"
-                  rotate={-1}
-                  title="Couldn't index that"
-                  role="alert"
-                  className="mt-5 max-w-lg"
-                >
-                  <p className="text-sm">{error}</p>
-                  <p className="mt-1 text-sm">
-                    Check it's a full https://github.com/… link to a public
-                    repo.
-                  </p>
-                </StickyNote>
-              )}
+        {/* H3. Hero */}
+        <div className="fade-up mx-auto flex max-w-3xl flex-col items-center px-4 pb-10 pt-10 text-center md:min-h-[70vh] md:justify-center md:px-6 md:py-10">
+          <p className="font-mono text-sm text-pencil">
+            CodeBrain · for code you didn't write
+          </p>
+          <h1 className="mt-5 w-full font-hand text-[3.5rem] font-bold leading-[0.95] md:text-[6rem] lg:w-[52rem] lg:max-w-none">
+            Every repo has a story.
+            <br />
+            <span className="relative inline-block">
+              <span className="relative z-10">Ask it.</span>
+              <Doodle
+                kind="underline"
+                className="absolute -bottom-1 left-0 z-0 h-3 w-full text-butter md:h-4"
+              />
+            </span>
+          </h1>
+          <p className="mt-6 max-w-xl text-lg text-ink/80 md:text-xl">
+            Paste a GitHub link, ask in plain words, and get answers that point
+            to the exact lines in the code.
+          </p>
+          <div className="relative mt-10 w-full max-w-2xl">
+            <div
+              aria-hidden="true"
+              className="absolute right-full top-8 mr-3 hidden items-center gap-1 lg:flex"
+            >
+              <span className="whitespace-nowrap font-hand text-2xl text-leaf">
+                start here
+              </span>
+              <Doodle kind="arrow" className="h-6 w-12 text-leaf" />
             </div>
+            <RepoBar tryUrl={GITHUB_REPO_URL} />
+          </div>
+        </div>
 
-            <figure className="min-w-0 md:justify-self-end">
+        {/* H5-H7. Chapters 01-05, one column with a thread down the margin */}
+        <div className="relative mx-auto max-w-3xl px-4 md:px-6">
+          <div
+            aria-hidden="true"
+            className="absolute -left-4 top-0 hidden h-full w-3 bg-repeat-y lg:block"
+            style={{ backgroundImage: THREAD }}
+          />
+
+          <Chapter
+            number="01"
+            kicker="The problem"
+            heading={
+              <>
+                You open a new repo.
+                <Doodle
+                  kind="tabs"
+                  className="ml-3 inline-block h-16 w-16 align-middle text-pencil"
+                />
+              </>
+            }
+          >
+            <p className="max-w-xl">
+              There's a README, a src folder, and forty files that all look
+              important. You only want to know how one feature works.
+            </p>
+          </Chapter>
+
+          <Chapter
+            number="02"
+            kicker="The question"
+            heading="So you ask it instead."
+          >
+            <p className="max-w-xl">
+              Type a question the way you'd ask a teammate. CodeBrain finds the
+              code that answers it and explains it in plain words.
+            </p>
+            <figure className="mt-10">
               <div
                 aria-hidden="true"
                 inert
-                className="sketch relative mx-auto max-w-md rotate-1 bg-paper p-5 pt-8"
+                className="rounded-2xl border-[1.5px] border-ink bg-card p-4 md:p-5"
               >
-                <span className="tape" />
                 <div className="flex flex-col items-end">
                   <span className="font-hand text-xl font-bold">you</span>
-                  <StickyNote color="butter" rotate={0.5} className="max-w-[90%]">
+                  <StickyNote color="butter" className="max-w-[90%] text-base">
                     How does the ask endpoint pick which code to use?
                   </StickyNote>
                 </div>
@@ -290,7 +149,7 @@ export default function Home() {
                   <span className="font-hand text-xl font-bold text-leaf">
                     codebrain
                   </span>
-                  <div className="sketch-sm min-w-0 bg-paper px-3 py-3 leading-7">
+                  <div className="sketch-sm min-w-0 bg-paper px-3 py-3 text-base leading-7">
                     <p>
                       It embeds your question first, then looks up the closest
                       chunks of code.
@@ -305,175 +164,120 @@ export default function Home() {
                   </div>
                 </div>
               </div>
-              <figcaption className="mt-5 text-center text-sm text-pencil">
-                example answer
+              <figcaption className="mt-3 text-sm text-pencil">
+                Example answer
               </figcaption>
             </figure>
-          </div>
-        </Reveal>
+          </Chapter>
 
-        {/* L3. The problem */}
-        <Reveal className="py-16 md:py-24">
-          <div className="mx-auto grid max-w-6xl gap-6 px-4 md:grid-cols-2 md:px-6">
-            <div className="sketch-sm bg-paper-2 p-6">
-              <p className="font-hand text-2xl font-bold text-pencil">Before</p>
-              <Doodle kind="tabs" className="my-4 h-24 w-36 text-ink" />
-              <p className="text-lg font-semibold">
-                Forty files open to find one feature.
-              </p>
-            </div>
-            <div className="sketch-sm bg-paper-2 p-6">
-              <p className="font-hand text-2xl font-bold text-leaf">After</p>
-              <div className="mt-4 flex flex-col items-start gap-3 sm:flex-row sm:items-center">
-                <StickyNote color="butter" rotate={-1.5} className="font-bold">
-                  One question.
-                </StickyNote>
-                <Doodle
-                  kind="arrow"
-                  className="h-6 w-16 shrink-0 rotate-90 text-ink sm:rotate-0"
+          <Chapter
+            number="03"
+            kicker="The proof"
+            heading="And it shows its work."
+          >
+            <p className="max-w-xl">
+              Every answer points to the exact file and lines it used. One click
+              opens them on GitHub, so you never have to take its word for it.
+            </p>
+            <div className="mt-10 pb-2">
+              <div className="my-2 max-w-[80%] origin-left scale-125">
+                <CitationChip
+                  path="server/src/services/retrieval.service.ts"
+                  lines="13-15"
+                  repoUrl={GITHUB_REPO_URL}
                 />
-                <StickyNote color="mint" rotate={1} className="font-bold">
-                  One answer, with the exact lines.
-                </StickyNote>
+              </div>
+              <div
+                aria-hidden="true"
+                className="mt-5 flex items-end gap-2 pl-2 font-hand text-2xl leading-none text-leaf"
+              >
+                <span>opens on GitHub</span>
+                <Doodle kind="arrow" className="h-6 w-14 -rotate-[25deg]" />
               </div>
             </div>
-          </div>
-        </Reveal>
+          </Chapter>
 
-        {/* L4. How it works */}
-        <Reveal id="how" className="py-16 md:py-24">
-          <div className="mx-auto max-w-6xl px-4 md:px-6">
-            <h2 className="font-hand text-4xl font-bold md:text-5xl">
-              How it works
-            </h2>
-            <ol className="mt-10 flex flex-col items-start gap-6 md:flex-row md:gap-4">
-              {STEPS.map((step, i) => (
-                <Fragment key={step.title}>
-                  <li className="min-w-0 flex-1">
-                    <div className="relative flex h-12 w-12 items-center justify-center font-hand text-3xl font-bold">
-                      <Doodle
-                        kind="circle"
-                        className="absolute inset-0 h-full w-full text-ink"
-                      />
-                      {i + 1}
-                    </div>
-                    <h3 className="mt-3 font-hand text-3xl font-bold">
-                      {step.title}
-                    </h3>
-                    <p className="mt-1 leading-7">{step.text}</p>
-                  </li>
-                  {i < STEPS.length - 1 && (
-                    <li
-                      aria-hidden="true"
-                      className="shrink-0 self-center md:mt-3 md:self-start"
-                    >
-                      <Doodle
-                        kind="arrow"
-                        className="h-6 w-16 rotate-90 text-pencil md:rotate-0"
-                      />
-                    </li>
-                  )}
-                </Fragment>
+          <Chapter
+            number="04"
+            kicker="Behind the scenes"
+            heading="What happens when you ask"
+          >
+            <ol className="max-w-xl space-y-5">
+              {PIPELINE.map((line, i) => (
+                <li key={line} className="flex items-start gap-4">
+                  <span
+                    aria-hidden="true"
+                    className="w-8 shrink-0 font-hand text-5xl font-bold leading-[0.9] text-leaf"
+                  >
+                    {i + 1}
+                  </span>
+                  <span>{line}</span>
+                </li>
               ))}
             </ol>
-          </div>
-        </Reveal>
+            <p className="mt-8 max-w-xl text-pencil">
+              Follow-up questions remember your last few turns.
+            </p>
+          </Chapter>
 
-        {/* L5. Why citations */}
-        <Reveal id="why" className="bg-paper-2 py-16 md:py-24">
-          <div className="mx-auto max-w-6xl px-4 md:px-6">
-            <h2 className="font-hand text-4xl font-bold md:text-5xl">
-              Answers you can check.
-            </h2>
-            <div className="mt-10 grid gap-6 md:grid-cols-3">
-              {FEATURES.map((f) => (
-                <div key={f.title} className="sketch-sm bg-paper p-6">
-                  <Doodle kind={f.icon} className="h-9 w-9 text-leaf" />
-                  <h3 className="mt-3 font-hand text-2xl font-bold">
-                    {f.title}
-                  </h3>
-                  <p className="mt-1 leading-7">{f.text}</p>
+          <Chapter
+            number="05"
+            kicker="The receipts"
+            heading="Tested, honestly."
+          >
+            <dl className="divide-y divide-rule md:grid md:grid-cols-[1.3fr_1fr_1fr] md:divide-x md:divide-y-0">
+              {STATS.map((s) => (
+                <div
+                  key={s.label}
+                  className="min-w-0 py-6 first:pt-0 md:px-6 md:py-0 md:first:pl-0 md:last:pr-0"
+                >
+                  <dt className="text-sm text-pencil">{s.label}</dt>
+                  <dd className="mt-1 font-hand text-5xl font-bold leading-none text-ink">
+                    {s.value}
+                  </dd>
+                  <dd className="mt-2 text-sm leading-6 text-pencil">
+                    {s.context}
+                  </dd>
                 </div>
               ))}
-            </div>
-          </div>
-        </Reveal>
-
-        {/* L6. Tested on small sets */}
-        <Reveal className="py-16 md:py-24">
-          <div className="mx-auto max-w-6xl px-4 md:px-6">
-            <h2 className="font-hand text-4xl font-bold md:text-5xl">
-              Tested on small sets
-            </h2>
-            <div className="mt-10 grid gap-6 md:grid-cols-3">
-              <StickyNote color="mint" rotate={-1.5} className="leading-7">
-                Retrieval recall: <strong className="text-xl">0/20 → 18/20</strong>{" "}
-                on a golden set
-              </StickyNote>
-              <StickyNote color="sky" rotate={1} className="leading-7">
-                Fully correct citations:{" "}
-                <strong className="text-xl">3/7 → 6/7</strong> (same 7
-                questions, hand-marked)
-              </StickyNote>
-              <StickyNote color="lilac" rotate={-0.5} className="leading-7">
-                Follow-up memory: <strong className="text-xl">1/3 → 3/3</strong>{" "}
-                test cases
-              </StickyNote>
-            </div>
-            <p className="mt-6 text-sm text-pencil">
+            </dl>
+            <p className="mt-8 max-w-xl text-sm leading-6 text-pencil">
               Small hand-run tests, one run each, before and after specific
               fixes.
             </p>
-          </div>
-        </Reveal>
+          </Chapter>
+        </div>
 
-        {/* L7. Under the hood */}
-        <Reveal className="py-16 md:py-24">
-          <div className="mx-auto max-w-6xl px-4 text-center md:px-6">
-            <p className="font-hand text-2xl font-bold text-pencil">
-              Under the hood
-            </p>
-            <ul className="mt-4 flex flex-wrap justify-center gap-2">
-              {STACK.map((name) => (
-                <li
-                  key={name}
-                  className="sketch-sm bg-paper px-3 py-1 font-mono text-xs"
-                >
-                  {name}
-                </li>
-              ))}
-            </ul>
-          </div>
-        </Reveal>
-
-        {/* L8. Final call to action */}
-        <Reveal className="py-16 md:py-24">
-          <div className="mx-auto flex max-w-6xl flex-col items-center gap-6 px-4 text-center md:px-6">
-            <p className="font-hand text-5xl font-bold leading-tight md:text-6xl">
-              Got a repo you don't understand yet?
-            </p>
-            <SketchButton onClick={tryItNow} className="px-6 py-3 text-base">
-              Try it now ↑
-            </SketchButton>
+        {/* H8. Final chapter */}
+        <Reveal className="mx-auto max-w-3xl px-4 py-20 text-center md:px-6 md:py-28">
+          <h2 className="font-hand text-[4rem] font-bold leading-none">
+            Your turn.
+          </h2>
+          <p className="mt-4 text-lg">
+            Pick a repo you've been meaning to understand.
+          </p>
+          <div className="mx-auto mt-8 max-w-2xl">
+            <RepoBar tryUrl={GITHUB_REPO_URL} />
           </div>
         </Reveal>
       </main>
 
-      {/* L9. Footer */}
-      <footer className="mx-auto max-w-6xl px-4 pb-10 pt-4 md:px-6">
+      {/* H9. Footer */}
+      <footer className="mx-auto max-w-3xl px-4 pb-10 pt-4 text-center md:px-6">
         <Doodle kind="squiggle" className="h-3 w-full text-rule" />
-        <p className="mt-6 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-center text-sm text-pencil">
-          <span>Built by Kasam Thapa Magar · Kathmandu</span>
-          {GITHUB_REPO_URL && (
-            <a
-              href={GITHUB_REPO_URL}
-              target="_blank"
-              rel="noreferrer"
-              className="focus-ring text-leaf underline"
-            >
-              GitHub
-            </a>
-          )}
+        <p className="mt-6 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-sm text-pencil">
+          <span>Built by Kasam Thapa Magar in Kathmandu</span>
+          <a
+            href={GITHUB_REPO_URL}
+            target="_blank"
+            rel="noreferrer"
+            className="focus-ring text-leaf underline"
+          >
+            GitHub
+          </a>
+        </p>
+        <p className="mt-2 text-xs text-pencil">
+          React · TypeScript · Express · Supabase pgvector · Gemini 2.5 Flash
         </p>
       </footer>
     </div>
