@@ -8,6 +8,7 @@ import DrawPath from "../components/DrawPath";
 import Sequence from "../components/Sequence";
 import StoryThread from "../components/StoryThread";
 import { delay } from "../lib/motion";
+import logo from "../assets/logo.png";
 
 const GITHUB_REPO_URL = "https://github.com/kasamthapa/codebrain";
 
@@ -242,15 +243,9 @@ export default function Home() {
         <Link
           to="/"
           style={{ viewTransitionName: "brand" }}
-          className="group focus-ring flex items-center gap-1 font-hand text-3xl font-bold leading-none"
+          className="focus-ring flex items-center"
         >
-          <span>
-            <span className="text-leaf">Code</span>Brain
-          </span>
-          <Doodle
-            kind="star"
-            className="h-5 w-5 text-leaf transition-transform duration-[var(--t-fast)] ease-[var(--ease-film)] group-hover:rotate-[20deg]"
-          />
+          <img src={logo} alt="CodeBrain" className="h-10 w-auto" />
         </Link>
         <a
           href={GITHUB_REPO_URL}

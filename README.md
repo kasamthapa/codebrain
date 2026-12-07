@@ -1,6 +1,5 @@
 <div align="center">
-  <img src="./logo.png" alt="CodeBrain" width="120" />
-  <h1>CodeBrain</h1>
+  <img src="./logo.png" alt="CodeBrain: ask any repo, get the exact lines" width="420" />
 </div>
 
 ## What it is

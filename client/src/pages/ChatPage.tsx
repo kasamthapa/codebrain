@@ -13,6 +13,7 @@ import StickyNote from "../components/StickyNote";
 import { extractCitations, parseCitation } from "../lib/citations";
 import { delay } from "../lib/motion";
 import type { Citation } from "../lib/citations";
+import logo from "../assets/logo.png";
 
 // Define what a message looks like
 interface Message {
@@ -281,9 +282,9 @@ function ChatPage() {
           to="/"
           viewTransition
           style={{ viewTransitionName: "brand" }}
-          className="focus-ring shrink-0 font-hand text-2xl font-bold leading-none"
+          className="focus-ring shrink-0"
         >
-          CodeBrain
+          <img src={logo} alt="CodeBrain" className="h-8 w-auto" />
         </Link>
         <span
           className="sketch-sm min-w-0 flex-1 truncate bg-paper-2 px-2 py-1 font-mono text-xs"
