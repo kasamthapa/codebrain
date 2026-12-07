@@ -9,21 +9,40 @@ CodeBrain answers plain-English questions about a public GitHub repository and s
 
 **Live:** https://codebrain-gamma.vercel.app
 
-![CodeBrain landing page: paste a GitHub link and ask about the repo](docs/screenshots/landing.png)
+<p align="center">
+  <img src="docs/screenshots/landing.png" alt="CodeBrain landing page: paste a GitHub link and ask about the repo" width="720" />
+</p>
 
 ## Demo
 
-![A question about how passwords are stored, answered with file names, line numbers and a Sources list](docs/screenshots/chat-citations.png)
-
-![A follow-up question, "Which algorithm does it use, and how many rounds?", answered from the same code](docs/screenshots/follow-up.png)
-
-![A question about what a project does, answered from its README](docs/screenshots/readme-answer.png)
-
-![The landing page on a phone](docs/screenshots/landing-mobile.png)
+<table>
+  <tr>
+    <td align="center" valign="top" width="50%">
+      <img src="docs/screenshots/chat-citations.png" alt="A question about how passwords are stored, answered with file names, line numbers and a Sources list" width="440" /><br />
+      <sub>Answer with file names and line numbers</sub>
+    </td>
+    <td align="center" valign="top" width="50%">
+      <img src="docs/screenshots/follow-up.png" alt="A follow-up question, &quot;Which algorithm does it use, and how many rounds?&quot;, answered from the same code" width="440" /><br />
+      <sub>Follow-up question, answered from the same code</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" valign="top" width="50%">
+      <img src="docs/screenshots/readme-answer.png" alt="A question about what a project does, answered from its README" width="440" /><br />
+      <sub>"What does this project do?", answered from its README</sub>
+    </td>
+    <td align="center" valign="top" width="50%">
+      <img src="docs/screenshots/landing-mobile.png" alt="The landing page on a phone" width="200" /><br />
+      <sub>Landing page on a phone</sub>
+    </td>
+  </tr>
+</table>
 
 ## How it works
 
-![How CodeBrain indexes a repository and answers a question](docs/screenshots/architecture.png)
+<p align="center">
+  <img src="docs/screenshots/architecture.png" alt="How CodeBrain indexes a repository and answers a question" width="720" />
+</p>
 
 ### Index
 
