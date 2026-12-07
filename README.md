@@ -159,6 +159,4 @@ Environment variables, names only:
 | `server/.env` | `EVAL_LOG` | Optional. Set to `true` to log the retrieved chunks and the rewritten question |
 | `client/.env` | `VITE_API_BASE_URL` | API base including the route prefix, `/api/v1/codebrain` |
 
-## Built with
-
-Built with Claude Code. Designed, measured and reviewed by me, Kasam Thapa Magar.
+Built by [Kasam Thapa Magar](https://github.com/kasamthapa)
