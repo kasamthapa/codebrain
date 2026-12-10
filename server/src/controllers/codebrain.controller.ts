@@ -8,11 +8,11 @@ import { isIndexed, Storage } from "../services/storage.service";
 import { retrieveChunks } from "../services/retrieval.service";
 import { llmService, rewriteQuestion } from "../services/llm.service";
 import { ApiResponse } from "../utils/ApiResponse";
+import { normalizeRepoUrl } from "../utils/normalizeRepoUrl";
 
 const MAX_CHUNKS = 900;
 export const indexController = async (req: Request, res: Response) => {
-  const { repoUrl } = req.body;
-  if (!repoUrl) throw new ApiError(401, "repoUrl is missing");
+  const repoUrl = normalizeRepoUrl(req.body.repoUrl);
   if (await isIndexed(repoUrl)) {
     res.json(new ApiResponse(200, "Repo already indexed ", {}));
     return;
@@ -36,10 +36,9 @@ export const indexController = async (req: Request, res: Response) => {
   res.json(new ApiResponse(200, "Repo indexed successfully", {}));
 };
 export const userQueryController = async (req: Request, res: Response) => {
-  console.log(req.body.repoUrl);
-  const { repoUrl, question, history = [] } = req.body;
-  if (!repoUrl || !question)
-    throw new ApiError(401, "repoUrl or question is missing");
+  const repoUrl = normalizeRepoUrl(req.body.repoUrl);
+  const { question, history = [] } = req.body;
+  if (!question) throw new ApiError(401, "question is missing");
   res.setHeader("Content-Type", "text/event-stream");
   res.setHeader("Cache-Control", "no-cache");
   res.setHeader("Connection", "keep-alive");
