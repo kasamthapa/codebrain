@@ -113,7 +113,7 @@ ${question}`;
     res.end();
   } catch (e) {
     console.warn("LLM service failed:", e);
-    res.write("data: Error generating answer\n\n");
+    res.write(`data: ${JSON.stringify("Error generating answer")}\n\n`);
     res.end();
   }
 };

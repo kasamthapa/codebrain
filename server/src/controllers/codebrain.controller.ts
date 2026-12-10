@@ -45,7 +45,9 @@ export const userQueryController = async (req: Request, res: Response) => {
   const searchQuestion = await rewriteQuestion(question, history);
   const similarChunks = await retrieveChunks(searchQuestion, repoUrl);
   if (similarChunks.length === 0) {
-    res.write("data: No relevant code found for this question\n\n");
+    res.write(
+      `data: ${JSON.stringify("No relevant code found for this question")}\n\n`,
+    );
     res.end();
     return;
   }

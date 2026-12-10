@@ -143,7 +143,7 @@ describe("llm service", () => {
     );
     expect(result).toBeUndefined();
     expect(mockRes.write).toHaveBeenCalledWith(
-      "data: Error generating answer\n\n",
+      'data: "Error generating answer"\n\n',
     );
     expect(mockRes.end).toHaveBeenCalledTimes(1);
   });
